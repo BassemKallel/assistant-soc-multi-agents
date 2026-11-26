@@ -1,0 +1,61 @@
+import pytest
+from pydantic import ValidationError
+
+from app.schemas.enveloppe import Enveloppe
+from app.schemas.routage import DecisionRoutage
+
+TACHE = {"agent": "phishing", "tache": "Analyser l'e-mail"}
+
+
+def test_les_agents_se_deduisent_des_taches():
+    decision = DecisionRoutage(
+        type_demande="analyse", taches=[TACHE, {"agent": "reseau", "tache": "Lire le log"}]
+    )
+
+    assert decision.agents == ["phishing", "reseau"]
+
+
+@pytest.mark.parametrize("type_demande", ["analyse", "salutation", "hors_sujet"])
+def test_une_decision_peut_ne_solliciter_aucun_agent(type_demande):
+    assert DecisionRoutage(type_demande=type_demande).agents == []
+
+
+@pytest.mark.parametrize(
+    "donnees",
+    [
+        {"type_demande": "salutation", "taches": [TACHE]},
+        {"type_demande": "analyse", "taches": [TACHE, TACHE]},
+        {"type_demande": "analyse", "taches": [{"agent": "phishing", "tache": ""}]},
+        {"type_demande": "autre"},
+    ],
+)
+def test_decision_incoherente_refusee(donnees):
+    with pytest.raises(ValidationError):
+        DecisionRoutage(**donnees)
+
+
+@pytest.mark.parametrize(
+    "donnees",
+    [
+        {"statut": "termine", "gravite": "elevee", "confiance": 0.8},
+        {"statut": "besoin_infos", "infos_manquantes": ["Quel est l'expéditeur ?"]},
+        {"statut": "hors_perimetre"},
+    ],
+)
+def test_enveloppe_valide(donnees):
+    assert Enveloppe(agent="phishing", **donnees).statut == donnees["statut"]
+
+
+@pytest.mark.parametrize(
+    "donnees",
+    [
+        {"statut": "termine", "confiance": 0.8},
+        {"statut": "termine", "gravite": "elevee"},
+        {"statut": "termine", "gravite": "elevee", "confiance": 1.5},
+        {"statut": "besoin_infos"},
+        {"statut": "hors_perimetre", "gravite": "inconnue"},
+    ],
+)
+def test_enveloppe_incomplete_ou_hors_bornes_refusee(donnees):
+    with pytest.raises(ValidationError):
+        Enveloppe(agent="phishing", **donnees)
