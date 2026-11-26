@@ -1,0 +1,65 @@
+"""Configuration : config/settings.yaml, surchargé par .env puis par l'environnement."""
+
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, SecretStr, field_validator
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    YamlConfigSettingsSource,
+)
+
+BACKEND = Path(__file__).resolve().parents[2]
+Fournisseur = Literal["gemini", "groq"]
+
+
+class Temperatures(BaseModel):
+    routeur: float
+    agents: float
+    synthese: float
+
+
+class ConfigLLM(BaseModel):
+    fournisseur: Fournisseur
+    modeles: dict[Fournisseur, str]
+    temperatures: Temperatures
+
+
+class Config(BaseSettings):
+    model_config = SettingsConfigDict(
+        yaml_file=BACKEND / "config" / "settings.yaml",
+        yaml_file_encoding="utf-8",
+        env_file=BACKEND.parent / ".env",
+        env_file_encoding="utf-8",
+        env_nested_delimiter="__",
+        env_ignore_empty=True,
+    )
+
+    llm: ConfigLLM
+    sqlite_chemin: Path
+    masquage_actif: bool
+    historique_routeur: int = Field(ge=0)
+    cors_origines: list[str]
+    niveau_logs: Literal["DEBUG", "INFO", "WARNING", "ERROR"]
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+
+    @field_validator("sqlite_chemin")
+    @classmethod
+    def _depuis_backend(cls, chemin: Path) -> Path:
+        # Sans ça, le fichier SQLite dépendrait du dossier de lancement.
+        return BACKEND / chemin
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        # Du plus prioritaire au moins prioritaire.
+        return init_settings, env_settings, dotenv_settings, YamlConfigSettingsSource(settings_cls)
