@@ -1,0 +1,18 @@
+# Valeurs par défaut. Surcharge par .env ou variable d'environnement,
+# avec « __ » entre les niveaux (ex. LLM__FOURNISSEUR=groq).
+llm:
+  fournisseur: gemini # gemini | groq
+  modeles:
+    gemini: gemini-3.5-flash-lite
+    groq: openai/gpt-oss-120b
+  temperatures:
+    routeur: 0.0
+    agents: 0.2
+    synthese: 0.2
+
+sqlite_chemin: data/conversations.sqlite # relatif à backend/
+masquage_actif: true
+historique_routeur: 6 # nombre d'échanges transmis au routeur
+cors_origines:
+  - http://localhost:5173
+niveau_logs: INFO
