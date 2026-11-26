@@ -1,0 +1,27 @@
+"""Fabrique de modèles : un fournisseur de plus = une entrée ici et dans la config."""
+
+from langchain_core.language_models import BaseChatModel
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
+
+from app.core.config import Config, Fournisseur
+
+# Pour chaque fournisseur : sa classe LangChain et l'attribut de Config qui porte sa clé.
+_FOURNISSEURS: dict[Fournisseur, tuple[type[BaseChatModel], str]] = {
+    "gemini": (ChatGoogleGenerativeAI, "gemini_api_key"),
+    "groq": (ChatGroq, "groq_api_key"),
+}
+
+
+def creer_llm(config: Config, temperature: float, modele: str | None = None) -> BaseChatModel:
+    """Modèle du fournisseur actif. `modele` remplace celui de la config (surcharge par agent)."""
+    fournisseur = config.llm.fournisseur
+    classe, nom_cle = _FOURNISSEURS[fournisseur]
+    cle = getattr(config, nom_cle)
+    if cle is None:
+        raise ValueError(f"{nom_cle.upper()} manque dans .env (fournisseur actif : {fournisseur}).")
+    return classe(
+        model=modele or config.llm.modeles[fournisseur],
+        temperature=temperature,
+        api_key=cle,
+    )
