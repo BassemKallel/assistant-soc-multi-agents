@@ -10,6 +10,7 @@ llm:
     agents: 0.2
     synthese: 0.2
 
+dossier_agents: config/agents # relatif à backend/
 sqlite_chemin: data/conversations.sqlite # relatif à backend/
 masquage_actif: true
 historique_routeur: 6 # nombre d'échanges transmis au routeur

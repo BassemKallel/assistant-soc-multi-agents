@@ -38,6 +38,7 @@ class Config(BaseSettings):
     )
 
     llm: ConfigLLM
+    dossier_agents: Path
     sqlite_chemin: Path
     masquage_actif: bool
     historique_routeur: int = Field(ge=0)
@@ -46,10 +47,10 @@ class Config(BaseSettings):
     gemini_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
 
-    @field_validator("sqlite_chemin")
+    @field_validator("dossier_agents", "sqlite_chemin")
     @classmethod
     def _depuis_backend(cls, chemin: Path) -> Path:
-        # Sans ça, le fichier SQLite dépendrait du dossier de lancement.
+        # Sans ça, un chemin relatif dépendrait du dossier de lancement.
         return BACKEND / chemin
 
     @classmethod

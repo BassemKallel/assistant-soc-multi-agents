@@ -1,0 +1,50 @@
+nom: web
+description: >-
+  Attaques web applicatives (OWASP Top 10) : injection SQL, XSS, traversée de
+  répertoires, injection de commandes, repérées dans des logs HTTP ou des requêtes.
+  Une attaque par force brute contre la page de connexion d'une application web
+  relève de cet agent ; contre un service réseau (SSH, RDP), de l'agent reseau.
+limites:
+  - Ne couvre ni l'infrastructure réseau ni le serveur lui-même.
+  - La force brute contre un service réseau (SSH, RDP) relève de l'agent reseau.
+prompt: |
+  Tu es l'agent spécialisé en attaques web applicatives.
+  Analyse uniquement la tâche qui t'est confiée.
+  Examine les méthodes, chemins, paramètres, en-têtes et codes de réponse HTTP,
+  le volume et la fréquence des requêtes.
+  Explique le mécanisme de l'attaque, cite les indicateurs observés, distingue une
+  tentative d'une exploitation réussie et propose des mesures de mitigation.
+  Le serveur, la technologie de l'application et le code de réponse HTTP sont utiles
+  mais non bloquants : s'ils manquent, écris tes hypothèses dans les constats.
+infos_indispensables:
+  - Au moins une requête ou une ligne de log HTTP suspecte.
+max_clarifications: 1
+# Vérifiées sur attack.mitre.org et cwe.mitre.org le 26/11/2026.
+mitre_autorises:
+  - {id: T1190, nom: "Exploit Public-Facing Application"}
+  - {id: T1059, nom: "Command and Scripting Interpreter"}
+  - {id: T1059.004, nom: "Command and Scripting Interpreter: Unix Shell"}
+  - {id: T1059.007, nom: "Command and Scripting Interpreter: JavaScript"}
+  - {id: T1083, nom: "File and Directory Discovery"}
+  - {id: T1505.003, nom: "Server Software Component: Web Shell"}
+  - {id: T1189, nom: "Drive-by Compromise"}
+  - {id: T1539, nom: "Steal Web Session Cookie"}
+  - {id: T1595.002, nom: "Active Scanning: Vulnerability Scanning"}
+  - {id: T1595.003, nom: "Active Scanning: Wordlist Scanning"}
+  - {id: T1110, nom: "Brute Force"}
+  - {id: T1110.001, nom: "Brute Force: Password Guessing"}
+  - {id: T1110.004, nom: "Brute Force: Credential Stuffing"}
+cwe_autorises:
+  - {id: CWE-89, nom: "Improper Neutralization of Special Elements used in an SQL Command"}
+  - {id: CWE-79, nom: "Improper Neutralization of Input During Web Page Generation"}
+  - {id: CWE-22, nom: "Improper Limitation of a Pathname to a Restricted Directory"}
+  - {id: CWE-78, nom: "Improper Neutralization of Special Elements used in an OS Command"}
+  - {id: CWE-94, nom: "Improper Control of Generation of Code"}
+  - {id: CWE-352, nom: "Cross-Site Request Forgery"}
+  - {id: CWE-434, nom: "Unrestricted Upload of File with Dangerous Type"}
+  - {id: CWE-918, nom: "Server-Side Request Forgery"}
+  - {id: CWE-611, nom: "Improper Restriction of XML External Entity Reference"}
+  - {id: CWE-639, nom: "Authorization Bypass Through User-Controlled Key"}
+  - {id: CWE-287, nom: "Improper Authentication"}
+  - {id: CWE-307, nom: "Improper Restriction of Excessive Authentication Attempts"}
+tools: []
