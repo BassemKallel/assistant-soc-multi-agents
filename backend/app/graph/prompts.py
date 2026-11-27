@@ -9,6 +9,7 @@ from app.core.fichiers import ModeleStrict
 class Prompts(ModeleStrict):
     routeur: str
     consignes_agents: str
+    consigne_dernier_tour: str  # ajoutée aux consignes quand l'agent ne peut plus rien demander
     synthese: str
     reponse_directe: str
     information_non_fournie: str

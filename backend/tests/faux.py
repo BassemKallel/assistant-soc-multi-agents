@@ -25,6 +25,7 @@ class FauxLLM:
         self.decisions, self.echecs_routeur, self.appels = list(decisions), echecs_routeur, []
         self.enveloppes = {nom: list(suite) for nom, suite in (enveloppes or {}).items()}
         self.registre = {}  # rempli par la fixture : sert à reconnaître l'agent appelant
+        self.analyses = []  # (agent, messages, statuts proposés au LLM) par appel d'analyse
 
     def with_structured_output(self, schema):
         def repondre(messages):
@@ -35,7 +36,9 @@ class FauxLLM:
                     raise ValueError("sortie refusée")
                 return schema.model_validate(self.decisions.pop(0))
             self.appels.append(("Enveloppe", messages))
-            suite = self.enveloppes.get(self._agent(messages))
+            agent = self._agent(messages)
+            self.analyses.append((agent, messages, schema.model_json_schema()["properties"]["statut"]["enum"]))
+            suite = self.enveloppes.get(agent)
             return schema.model_validate({**ENVELOPPE, **suite.pop(0)} if suite else ENVELOPPE)
 
         return RunnableLambda(repondre)
@@ -47,9 +50,19 @@ class FauxLLM:
         self.appels.append(("texte", messages))
         return AIMessage(f"réponse {len(self.appels)}")
 
+    def messages_d_analyse(self, nom):
+        return [messages for agent, messages, _ in self.analyses if agent == nom]
+
+    def consignes_d_analyse(self, nom):
+        """Le prompt système de chaque appel d'analyse de cet agent."""
+        return [messages[0].content for messages in self.messages_d_analyse(nom)]
+
     def appels_d_analyse(self, nom):
         """Le texte envoyé à chaque appel d'analyse de cet agent."""
-        return [m[-1].content for n, m in self.appels if n == "Enveloppe" and self._agent(m) == nom]
+        return [messages[-1].content for messages in self.messages_d_analyse(nom)]
+
+    def statuts_proposes(self, nom):
+        return [statuts for agent, _, statuts in self.analyses if agent == nom]
 
 
 def config_de(conversation="c1"):

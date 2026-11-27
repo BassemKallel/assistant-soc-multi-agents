@@ -15,7 +15,7 @@ from app.agents.registre import DefinitionAgent
 from app.graph.clarification import conclure, lire_reponses
 from app.graph.etat import cumuler
 from app.graph.prompts import Prompts, baliser, consignes, lister_precisions
-from app.schemas.enveloppe import EnveloppeAgent
+from app.schemas.enveloppe import EnveloppeAgent, EnveloppeDernierTour
 
 
 class EntreeAgent(TypedDict):
@@ -36,17 +36,24 @@ class SortieAgent(TypedDict):
 
 
 def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int):
-    systeme = SystemMessage(consignes(agent, prompts))
-    chaine = llm.with_structured_output(EnveloppeAgent).with_retry(stop_after_attempt=tentatives)
+    texte_systeme = consignes(agent, prompts)
+
+    def preparer(systeme: str, schema: type[EnveloppeAgent]):
+        return SystemMessage(systeme), llm.with_structured_output(schema).with_retry(stop_after_attempt=tentatives)
+
+    avec_question = preparer(texte_systeme, EnveloppeAgent)
+    sans_question = preparer(f"{texte_systeme}\n{prompts.consigne_dernier_tour}", EnveloppeDernierTour)
     noeud_analyse, noeud_precisions = f"analyse_{agent.nom}", f"precisions_{agent.nom}"
 
     def analyse(etat: EtatAgent) -> Command:
         blocs = {"tache": etat["tache"], "demande_analyste": etat["demande"]}
         if etat.get("precisions"):
             blocs["precisions_analyste"] = lister_precisions(etat["precisions"], prompts.information_non_fournie)
+        dernier_tour = etat.get("clarifications_posees", 0) >= agent.max_clarifications
+        systeme, chaine = sans_question if dernier_tour else avec_question
         # Le nom vient du registre, jamais du LLM.
         enveloppe = chaine.invoke([systeme, HumanMessage(baliser(**blocs))]).model_copy(update={"agent": agent.nom})
-        if enveloppe.statut == "besoin_infos" and etat.get("clarifications_posees", 0) < agent.max_clarifications:
+        if enveloppe.statut == "besoin_infos" and not dernier_tour:
             return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes})
         return Command(goto=END, update={"enveloppes": [conclure(enveloppe, etat.get("precisions", []))]})
 

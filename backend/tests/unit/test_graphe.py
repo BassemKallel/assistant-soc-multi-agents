@@ -25,8 +25,7 @@ def test_analyse_parallele_puis_synthese(construire):
 
     assert sorted(e["agent"] for e in etat["enveloppes"]) == ["phishing", "reseau"]
     assert all("<demande_analyste>\nMail douteux" in c for c in contenus(faux, "Enveloppe"))
-    systemes_agents = [m[0].content for n, m in faux.appels if n == "Enveloppe"]
-    assert any("T1684.001 : Social Engineering: Impersonation" in s for s in systemes_agents)
+    assert "T1684.001 : Social Engineering: Impersonation" in faux.consignes_d_analyse("phishing")[0]
     synthese = contenus(faux, "texte")
     assert len(synthese) == 1 and '"agent": "phishing"' in synthese[0] and '"agent": "reseau"' in synthese[0]
     assert etat["messages"][-1].content == "réponse 4"
