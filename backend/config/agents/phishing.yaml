@@ -9,6 +9,8 @@ prompt: |
   Analyse uniquement la tâche qui t'est confiée.
   Examine l'expéditeur et son domaine, le ton (urgence, autorité, secret), les liens,
   les pièces jointes annoncées et, s'ils sont fournis, les résultats SPF, DKIM et DMARC.
+  Un domaine qui en imite un autre ne prouve pas une usurpation d'adresse e-mail : celle-ci
+  se constate dans les en-têtes (SPF, DKIM, DMARC).
   Explique le mécanisme de la manipulation, cite les indicateurs observés et propose
   des mesures de mitigation.
   Les en-têtes complets et l'action de l'utilisateur (clic, identifiants saisis) sont

@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.schemas.enveloppe import Enveloppe
-from app.schemas.routage import DecisionRoutage
+from app.schemas.routage import DecisionRoutage, schema_decision
 
 TACHE = {"agent": "phishing", "tache": "Analyser l'e-mail"}
 
@@ -13,6 +13,14 @@ def test_les_agents_se_deduisent_des_taches():
     )
 
     assert decision.agents == ["phishing", "reseau"]
+
+
+def test_agent_hors_registre_refuse_jusque_dans_le_schema():
+    schema = schema_decision(["web", "reseau"])
+
+    with pytest.raises(ValidationError):
+        schema(type_demande="analyse", taches=[{"agent": "malware", "tache": "x"}])
+    assert schema.model_json_schema()["$defs"]["TacheConnue"]["properties"]["agent"]["enum"] == ["web", "reseau"]
 
 
 @pytest.mark.parametrize("type_demande", ["analyse", "salutation", "hors_sujet"])
