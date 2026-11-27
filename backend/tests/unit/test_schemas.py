@@ -1,7 +1,9 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.enveloppe import Enveloppe, EnveloppeAgent
+from app.schemas.enveloppe import Enveloppe, EnveloppeAgent, EnveloppeDernierTour
 from app.schemas.routage import DecisionRoutage, schema_decision
 
 TACHE = {"agent": "phishing", "tache": "Analyser l'e-mail"}
@@ -76,3 +78,12 @@ def test_conclusion_incomplete_sans_gravite_acceptee_du_code_mais_pas_du_llm():
     with pytest.raises(ValidationError):
         EnveloppeAgent(**donnees)
     assert EnveloppeAgent(**donnees, gravite="faible", confiance=0.3).confiance == 0.3
+
+
+@pytest.mark.parametrize("schema", [EnveloppeAgent, EnveloppeDernierTour, schema_decision(["web", "reseau"])])
+def test_aucune_note_de_developpeur_ne_part_dans_le_schema_envoye_au_llm(schema):
+    assert "description" not in json.dumps(schema.model_json_schema())
+
+
+def test_au_dernier_tour_le_schema_ne_mentionne_plus_besoin_infos():
+    assert "besoin_infos" not in json.dumps(EnveloppeDernierTour.model_json_schema())

@@ -146,7 +146,7 @@ def test_le_nombre_de_pauses_suit_max_clarifications(construire, charger_config,
         nombre += 1
 
     assert nombre == quota
-    assert len(faux.appels_d_analyse("phishing")) == quota + 1
+    assert faux.statuts_proposes("phishing") == [TOUS_LES_STATUTS] * quota + [SANS_BESOIN_INFOS]
 
 
 def test_reprise_differee_depuis_sqlite_en_mode_strict_sans_refaire_l_analyse(construire, caplog):
@@ -197,3 +197,27 @@ def test_quota_2_seule_la_derniere_reponse_a_une_question_compte(construire, cha
 )
 def test_valeur_de_reprise_absente_ou_vide_vaut_information_non_fournie(valeur, reponses):
     assert [p["reponse"] for p in lire_reponses(["Q1", "Q2"], valeur)] == reponses
+
+
+TOUS_LES_STATUTS = ["termine", "besoin_infos", "hors_perimetre"]
+SANS_BESOIN_INFOS = ["termine", "hors_perimetre"]
+
+
+def test_au_dernier_tour_le_llm_ne_peut_plus_demander_d_informations(construire):
+    faux, graphe = deux_agents_en_pause(construire)
+
+    reprendre(graphe, {"phishing": [""], "reseau": ["500 échecs"]})
+
+    assert faux.statuts_proposes("phishing") == [TOUS_LES_STATUTS, SANS_BESOIN_INFOS]
+    premiere, derniere = faux.consignes_d_analyse("phishing")
+    assert "dernière analyse" not in premiere and "dernière analyse" in derniere
+
+
+def test_sans_quota_la_premiere_analyse_est_deja_la_derniere(construire, charger_config):
+    registre = charger_registre(charger_config().dossier_agents)
+    registre["phishing"] = registre["phishing"].model_copy(update={"max_clarifications": 0})
+    faux = FauxLLM([ANALYSE])
+
+    envoyer(construire(faux, registre=registre), "Mail bizarre")
+
+    assert faux.statuts_proposes("phishing") == [SANS_BESOIN_INFOS]
