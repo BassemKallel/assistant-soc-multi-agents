@@ -12,8 +12,18 @@ venv/
 
 # Données locales
 *.sqlite
+*.sqlite-*
 *.sqlite3
 *.db
+
+# Pilotage de l'assistant : fichiers internes, gardés sur le PC
+AGENTS.md
+CLAUDE.md
+CONTEXT.md
+.claude/
+ARCHITECTURE.md
+PROGRESS.md
+docs/
 
 # Front
 node_modules/
