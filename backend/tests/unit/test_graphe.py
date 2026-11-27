@@ -1,66 +1,11 @@
 """Graphe de bout en bout avec un faux LLM : aucun appel réseau."""
 
-import pytest
 from langchain_core.messages import AIMessage, HumanMessage
-from langchain_core.runnables import RunnableLambda
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
-from app.agents.registre import charger_registre
-from app.core.fichiers import lire_yaml
-from app.graph.construction import construire_graphe
-from app.graph.prompts import Prompts, baliser, historique
-from app.schemas.routage import DecisionRoutage
-
-SALUTATION = {"type_demande": "salutation", "taches": []}
-ANALYSE = {"type_demande": "analyse", "taches": [
-    {"agent": "phishing", "tache": "Analyser l'e-mail"},
-    {"agent": "reseau", "tache": "Analyser le log SSH"},
-]}
-ENVELOPPE = {"agent": "nom-invente", "statut": "termine", "gravite": "elevee", "confiance": 0.8}
-
-
-class FauxLLM:
-    """Rend les décisions dans l'ordre, une enveloppe fixe, et note chaque appel."""
-
-    def __init__(self, decisions, echecs_routeur=0):
-        self.decisions, self.echecs_routeur, self.appels = list(decisions), echecs_routeur, []
-
-    def with_structured_output(self, schema):
-        def repondre(messages):
-            self.appels.append((schema.__name__, messages))
-            if issubclass(schema, DecisionRoutage):
-                if self.echecs_routeur:
-                    self.echecs_routeur -= 1
-                    raise ValueError("sortie refusée")
-                return schema.model_validate(self.decisions.pop(0))
-            return schema.model_validate(ENVELOPPE)
-
-        return RunnableLambda(repondre)
-
-    def invoke(self, messages):
-        self.appels.append(("texte", messages))
-        return AIMessage(f"réponse {len(self.appels)}")
-
-
-@pytest.fixture
-def construire(charger_config):
-    config = charger_config()
-    registre = charger_registre(config.dossier_agents)
-    prompts = lire_yaml(config.fichier_orchestrateur, Prompts)
-
-    def construire_avec(faux, memoire=None):
-        return construire_graphe(config, registre, prompts, lambda *a, **k: faux, memoire or InMemorySaver())
-
-    return construire_avec
-
-
-def envoyer(graphe, demande, conversation="c1"):
-    return graphe.invoke({"messages": [HumanMessage(demande)]}, {"configurable": {"thread_id": conversation}})
-
-
-def contenus(faux, nom):
-    return [messages[-1].content for n, messages in faux.appels if n == nom]
+from app.graph.prompts import baliser, historique
+from tests.faux import ANALYSE, SALUTATION, FauxLLM, config_de, contenus, envoyer
 
 
 def test_salutation_en_reponse_directe(construire):
@@ -129,6 +74,6 @@ def test_la_memoire_se_relit_en_mode_strict(construire, caplog):
     graphe = construire(FauxLLM([ANALYSE]), memoire)
 
     envoyer(graphe, "Mail douteux et 500 échecs SSH")
-    list(memoire.list({"configurable": {"thread_id": "c1"}}))
+    list(memoire.list(config_de()))
 
     assert "Blocked deserialization" not in caplog.text
