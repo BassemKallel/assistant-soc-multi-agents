@@ -1,31 +1,25 @@
 """Nœuds du graphe. Chacun reçoit son LLM en paramètre, ce qui le rend testable avec un faux."""
 
 import json
-from typing import TypedDict
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.agents.registre import DefinitionAgent
+from app.graph.clarification import composer_avertissement
 from app.graph.etat import Etat
-from app.graph.prompts import Prompts, baliser, consignes, historique, presenter_agents
-from app.schemas.enveloppe import Enveloppe
+from app.graph.prompts import Prompts, baliser, historique, presenter_agents
 from app.schemas.routage import schema_decision
-
-
-class EntreeAgent(TypedDict):
-    # Un dictionnaire : LangGraph l'enregistre dans SQLite et le relit même en mode strict.
-    tache: str
-    demande: str
 
 
 def demande_courante(etat: Etat) -> str:
     return etat["messages"][-1].text
 
 
-def _repondre(llm: BaseChatModel, systeme: SystemMessage, contenu: str) -> dict:
-    """Ajoute à la conversation la réponse en texte du LLM."""
-    return {"messages": [AIMessage(llm.invoke([systeme, HumanMessage(contenu)]).text)]}
+def _repondre(llm: BaseChatModel, systeme: SystemMessage, contenu: str, entete: str = "") -> dict:
+    """Ajoute à la conversation la réponse en texte du LLM, précédée de `entete` s'il y en a un."""
+    texte = llm.invoke([systeme, HumanMessage(contenu)]).text
+    return {"messages": [AIMessage("\n\n".join(filter(None, [entete, texte])))]}
 
 
 def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, DefinitionAgent],
@@ -42,25 +36,14 @@ def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, Defi
     return routeur
 
 
-def creer_analyse(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int):
-    systeme = SystemMessage(consignes(agent, prompts))
-    chaine = llm.with_structured_output(Enveloppe).with_retry(stop_after_attempt=tentatives)
-
-    def analyse(entree: EntreeAgent) -> dict:
-        contenu = baliser(tache=entree["tache"], demande_analyste=entree["demande"])
-        enveloppe = chaine.invoke([systeme, HumanMessage(contenu)])
-        # Le nom vient du registre, jamais du LLM.
-        return {"enveloppes": [enveloppe.model_copy(update={"agent": agent.nom}).model_dump()]}
-
-    return analyse
-
-
 def creer_synthese(llm: BaseChatModel, prompts: Prompts):
     systeme = SystemMessage(prompts.synthese)
 
     def synthese(etat: Etat) -> dict:
         enveloppes = json.dumps(etat["enveloppes"], ensure_ascii=False, indent=2)
-        return _repondre(llm, systeme, baliser(demande_analyste=demande_courante(etat), enveloppes=enveloppes))
+        contenu = baliser(demande_analyste=demande_courante(etat), enveloppes=enveloppes)
+        entete = composer_avertissement(etat["enveloppes"], prompts.avertissement_incomplet, prompts.gravite_non_evaluee)
+        return _repondre(llm, systeme, contenu, entete)
 
     return synthese
 

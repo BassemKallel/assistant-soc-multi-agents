@@ -1,0 +1,64 @@
+"""Sous-graphe d'un agent : l'analyse, et une pause pour clarification tant que le quota le permet.
+
+Un sous-graphe par agent : dans un graphe plat, la synthèse s'exécutait pendant que d'autres agents
+étaient en pause. Ici elle attend la fin de tous les agents.
+"""
+
+from typing import Annotated, TypedDict
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from app.agents.registre import DefinitionAgent
+from app.graph.clarification import conclure, lire_reponses
+from app.graph.etat import cumuler
+from app.graph.prompts import Prompts, baliser, consignes, lister_precisions
+from app.schemas.enveloppe import EnveloppeAgent
+
+
+class EntreeAgent(TypedDict):
+    # Un dictionnaire : LangGraph l'enregistre dans SQLite et le relit même en mode strict.
+    tache: str
+    demande: str
+
+
+class EtatAgent(EntreeAgent, total=False):
+    questions: list[str]
+    precisions: list[dict]  # questions posées et réponses de l'analyste
+    clarifications_posees: int  # repart de zéro à chaque demande, avec le sous-graphe
+    enveloppes: Annotated[list[dict], cumuler]
+
+
+class SortieAgent(TypedDict):
+    enveloppes: Annotated[list[dict], cumuler]
+
+
+def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int):
+    systeme = SystemMessage(consignes(agent, prompts))
+    chaine = llm.with_structured_output(EnveloppeAgent).with_retry(stop_after_attempt=tentatives)
+    noeud_analyse, noeud_precisions = f"analyse_{agent.nom}", f"precisions_{agent.nom}"
+
+    def analyse(etat: EtatAgent) -> Command:
+        blocs = {"tache": etat["tache"], "demande_analyste": etat["demande"]}
+        if etat.get("precisions"):
+            blocs["precisions_analyste"] = lister_precisions(etat["precisions"], prompts.information_non_fournie)
+        # Le nom vient du registre, jamais du LLM.
+        enveloppe = chaine.invoke([systeme, HumanMessage(baliser(**blocs))]).model_copy(update={"agent": agent.nom})
+        if enveloppe.statut == "besoin_infos" and etat.get("clarifications_posees", 0) < agent.max_clarifications:
+            return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes})
+        return Command(goto=END, update={"enveloppes": [conclure(enveloppe, etat.get("precisions", []))]})
+
+    def precisions(etat: EtatAgent) -> dict:
+        # Nœud à part : à la reprise, LangGraph le ré-exécute depuis le début, sans refaire l'analyse.
+        reponses = interrupt({"agent": agent.nom, "questions": etat["questions"]})
+        toutes = etat.get("precisions", []) + lire_reponses(etat["questions"], reponses)
+        return {"precisions": toutes, "clarifications_posees": etat.get("clarifications_posees", 0) + 1}
+
+    graphe = StateGraph(EtatAgent, output_schema=SortieAgent)
+    graphe.add_node(noeud_analyse, analyse, destinations=(noeud_precisions, END))
+    graphe.add_node(noeud_precisions, precisions)
+    graphe.add_edge(START, noeud_analyse)
+    graphe.add_edge(noeud_precisions, noeud_analyse)
+    return graphe.compile()

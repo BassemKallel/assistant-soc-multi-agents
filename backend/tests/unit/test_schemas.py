@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.enveloppe import Enveloppe
+from app.schemas.enveloppe import Enveloppe, EnveloppeAgent
 from app.schemas.routage import DecisionRoutage, schema_decision
 
 TACHE = {"agent": "phishing", "tache": "Analyser l'e-mail"}
@@ -67,3 +67,12 @@ def test_enveloppe_valide(donnees):
 def test_enveloppe_incomplete_ou_hors_bornes_refusee(donnees):
     with pytest.raises(ValidationError):
         Enveloppe(agent="phishing", **donnees)
+
+
+def test_conclusion_incomplete_sans_gravite_acceptee_du_code_mais_pas_du_llm():
+    donnees = {"agent": "phishing", "statut": "termine", "infos_manquantes": ["Le corps du message ?"]}
+
+    assert Enveloppe(**donnees).gravite is None
+    with pytest.raises(ValidationError):
+        EnveloppeAgent(**donnees)
+    assert EnveloppeAgent(**donnees, gravite="faible", confiance=0.3).confiance == 0.3
