@@ -1,6 +1,11 @@
 import pytest
+from langgraph.checkpoint.memory import InMemorySaver
 
+from app.agents.registre import charger_registre
 from app.core.config import Config
+from app.core.fichiers import lire_yaml
+from app.graph.construction import construire_graphe
+from app.graph.prompts import Prompts
 
 
 @pytest.fixture(autouse=True)
@@ -19,3 +24,16 @@ def charger_config(tmp_path):
         return Config(_env_file=fichier)
 
     return charger
+
+
+@pytest.fixture
+def construire(charger_config):
+    """Graphe réel avec un faux LLM ; `registre` permet de changer la définition d'un agent."""
+    config = charger_config()
+    prompts = lire_yaml(config.fichier_orchestrateur, Prompts)
+
+    def construire_avec(faux, memoire=None, registre=None):
+        faux.registre = registre or charger_registre(config.dossier_agents)
+        return construire_graphe(config, faux.registre, prompts, lambda *a, **k: faux, memoire or InMemorySaver())
+
+    return construire_avec

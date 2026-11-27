@@ -10,6 +10,7 @@ from langgraph.types import Send
 from app.agents.registre import DefinitionAgent
 from app.core.config import Config
 from app.graph import noeuds
+from app.graph.agent import EntreeAgent, creer_graphe_agent
 from app.graph.etat import Etat
 from app.graph.prompts import Prompts
 
@@ -29,20 +30,19 @@ def construire_graphe(config: Config, registre: dict[str, DefinitionAgent], prom
 
     for agent in registre.values():
         llm = fabrique(agent.temperature if agent.temperature is not None else temperatures.agents, agent.modele)
-        graphe.add_node(f"analyse_{agent.nom}", noeuds.creer_analyse(agent, llm, prompts, tentatives),
-                        input_schema=noeuds.EntreeAgent)
-        graphe.add_edge(f"analyse_{agent.nom}", "synthese")
+        graphe.add_node(f"agent_{agent.nom}", creer_graphe_agent(agent, llm, prompts, tentatives))
+        graphe.add_edge(f"agent_{agent.nom}", "synthese")
 
     def aiguiller(etat: Etat):
         taches = etat["decision"]["taches"]
         if not taches:
             return "reponse_directe"
         demande = noeuds.demande_courante(etat)
-        return [Send(f"analyse_{t['agent']}", noeuds.EntreeAgent(tache=t["tache"], demande=demande))
+        return [Send(f"agent_{t['agent']}", EntreeAgent(tache=t["tache"], demande=demande))
                 for t in taches]
 
     graphe.add_edge(START, "routeur")
-    graphe.add_conditional_edges("routeur", aiguiller, ["reponse_directe", *(f"analyse_{n}" for n in registre)])
+    graphe.add_conditional_edges("routeur", aiguiller, ["reponse_directe", *(f"agent_{n}" for n in registre)])
     graphe.add_edge("reponse_directe", END)
     graphe.add_edge("synthese", END)
     return graphe.compile(checkpointer=checkpointer)

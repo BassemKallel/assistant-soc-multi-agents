@@ -11,11 +11,18 @@ class Prompts(ModeleStrict):
     consignes_agents: str
     synthese: str
     reponse_directe: str
+    information_non_fournie: str
+    avertissement_incomplet: str  # champs {agent} et {infos}
+    gravite_non_evaluee: str
 
 
 def baliser(**blocs: str) -> str:
     """Chaque bloc entre ses balises : le prompt système les désigne comme des données."""
     return "\n".join(f"<{nom}>\n{contenu}\n</{nom}>" for nom, contenu in blocs.items())
+
+
+def lister_precisions(precisions: list[dict], non_fournie: str) -> str:
+    return "\n".join(f"Question : {p['question']}\nRéponse : {p['reponse'] or non_fournie}" for p in precisions)
 
 
 def historique(messages: list[AnyMessage], echanges: int) -> str:
@@ -37,6 +44,7 @@ def _lister(references: list[TechniqueMitre] | list[FaiblesseCWE]) -> str:
 def consignes(agent: DefinitionAgent, prompts: Prompts) -> str:
     return agent.prompt + "\n" + prompts.consignes_agents.format(
         infos_indispensables="\n".join(f"- {i}" for i in agent.infos_indispensables),
+        non_fournie=prompts.information_non_fournie,
         mitre=_lister(agent.mitre_autorises),
         cwe=_lister(agent.cwe_autorises),
     )
