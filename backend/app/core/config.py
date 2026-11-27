@@ -25,6 +25,9 @@ class ConfigLLM(BaseModel):
     fournisseur: Fournisseur
     modeles: dict[Fournisseur, str]
     temperatures: Temperatures
+    delai_max_s: float = Field(gt=0)
+    tentatives_reseau: int = Field(ge=1)
+    tentatives_sortie: int = Field(ge=1)
 
 
 class Config(BaseSettings):
@@ -39,6 +42,7 @@ class Config(BaseSettings):
 
     llm: ConfigLLM
     dossier_agents: Path
+    fichier_orchestrateur: Path
     sqlite_chemin: Path
     masquage_actif: bool
     historique_routeur: int = Field(ge=0)
@@ -47,7 +51,7 @@ class Config(BaseSettings):
     gemini_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
 
-    @field_validator("dossier_agents", "sqlite_chemin")
+    @field_validator("dossier_agents", "fichier_orchestrateur", "sqlite_chemin")
     @classmethod
     def _depuis_backend(cls, chemin: Path) -> Path:
         # Sans ça, un chemin relatif dépendrait du dossier de lancement.

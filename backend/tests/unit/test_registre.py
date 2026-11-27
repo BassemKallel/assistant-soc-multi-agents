@@ -1,6 +1,7 @@
 import pytest
 
-from app.agents.registre import RegistreInvalide, charger_registre
+from app.agents.registre import charger_registre
+from app.core.fichiers import ConfigInvalide
 
 AGENT = """
 nom: essai
@@ -52,7 +53,7 @@ def test_un_nouveau_fichier_ajoute_un_agent(tmp_path, extension):
 def test_une_definition_invalide_nomme_le_fichier_et_le_champ(tmp_path, contenu, indice):
     (tmp_path / "essai.yaml").write_text(contenu, encoding="utf-8")
 
-    with pytest.raises(RegistreInvalide, match="essai.yaml") as erreur:
+    with pytest.raises(ConfigInvalide, match="essai.yaml") as erreur:
         charger_registre(tmp_path)
 
     assert indice in str(erreur.value)
@@ -62,10 +63,10 @@ def test_deux_agents_de_meme_nom_refuses(tmp_path):
     for fichier in ("a.yaml", "b.yaml"):
         (tmp_path / fichier).write_text(AGENT, encoding="utf-8")
 
-    with pytest.raises(RegistreInvalide, match="b.yaml"):
+    with pytest.raises(ConfigInvalide, match="b.yaml"):
         charger_registre(tmp_path)
 
 
 def test_dossier_sans_agent_refuse(tmp_path):
-    with pytest.raises(RegistreInvalide):
+    with pytest.raises(ConfigInvalide):
         charger_registre(tmp_path)

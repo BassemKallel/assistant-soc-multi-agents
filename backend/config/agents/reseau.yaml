@@ -12,6 +12,7 @@ prompt: |
   Analyse uniquement la tâche qui t'est confiée.
   Examine les volumes, la période, les sources, les comptes et services visés, les
   échecs et les réussites d'authentification.
+  Une adresse source ne suffit pas à prouver qu'un service est exposé sur Internet.
   Explique le mécanisme de l'attaque, cite les indicateurs observés et propose des
   mesures de mitigation.
   L'exposition du service (exposé ou interne) et l'existence d'une réussite finale

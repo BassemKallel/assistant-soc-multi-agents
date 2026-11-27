@@ -9,8 +9,12 @@ llm:
     routeur: 0.0
     agents: 0.2
     synthese: 0.2
+  delai_max_s: 60 # par appel au fournisseur
+  tentatives_reseau: 2 # erreurs réseau et 503, gérées par le client du fournisseur
+  tentatives_sortie: 2 # sortie structurée refusée par Pydantic
 
 dossier_agents: config/agents # relatif à backend/
+fichier_orchestrateur: config/orchestrateur.yaml # relatif à backend/
 sqlite_chemin: data/conversations.sqlite # relatif à backend/
 masquage_actif: true
 historique_routeur: 6 # nombre d'échanges transmis au routeur

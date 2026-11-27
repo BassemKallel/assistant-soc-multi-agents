@@ -24,4 +24,7 @@ def creer_llm(config: Config, temperature: float, modele: str | None = None) -> 
         model=modele or config.llm.modeles[fournisseur],
         temperature=temperature,
         api_key=cle,
+        timeout=config.llm.delai_max_s,
+        # shortcut: Gemini compte les tentatives, Groq les relances ; écart d'un appel, à unifier si ça gêne
+        max_retries=config.llm.tentatives_reseau,
     )

@@ -2,26 +2,22 @@
 
 from pathlib import Path
 
-import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import Field
+
+from app.core.fichiers import ConfigInvalide, ModeleStrict, lire_yaml
 
 
-class _Strict(BaseModel):
-    # Un champ mal orthographié doit faire échouer le démarrage, pas être ignoré.
-    model_config = ConfigDict(extra="forbid")
-
-
-class TechniqueMitre(_Strict):
+class TechniqueMitre(ModeleStrict):
     id: str = Field(pattern=r"^T\d{4}(\.\d{3})?$")
     nom: str = Field(min_length=1)
 
 
-class FaiblesseCWE(_Strict):
+class FaiblesseCWE(ModeleStrict):
     id: str = Field(pattern=r"^CWE-\d+$")
     nom: str = Field(min_length=1)
 
 
-class DefinitionAgent(_Strict):
+class DefinitionAgent(ModeleStrict):
     nom: str = Field(pattern=r"^[a-z][a-z0-9_]*$")  # sert à nommer les nœuds du graphe
     description: str = Field(min_length=1)
     limites: list[str]
@@ -35,22 +31,14 @@ class DefinitionAgent(_Strict):
     tools: list[str]
 
 
-class RegistreInvalide(Exception):
-    pass
-
-
 def charger_registre(dossier: Path) -> dict[str, DefinitionAgent]:
     """Les agents du dossier, indexés par nom. Une seule définition invalide arrête tout."""
     agents: dict[str, DefinitionAgent] = {}
     for fichier in sorted(f for f in dossier.glob("*") if f.suffix in {".yaml", ".yml"}):
-        try:
-            donnees = yaml.safe_load(fichier.read_text(encoding="utf-8"))
-            agent = DefinitionAgent.model_validate(donnees)
-        except (yaml.YAMLError, ValidationError) as erreur:
-            raise RegistreInvalide(f"{fichier.name} : {erreur}") from erreur
+        agent = lire_yaml(fichier, DefinitionAgent)
         if agent.nom in agents:
-            raise RegistreInvalide(f"{fichier.name} : le nom « {agent.nom} » est déjà pris")
+            raise ConfigInvalide(f"{fichier.name} : le nom « {agent.nom} » est déjà pris")
         agents[agent.nom] = agent
     if not agents:
-        raise RegistreInvalide(f"aucun agent dans {dossier}")
+        raise ConfigInvalide(f"aucun agent dans {dossier}")
     return agents

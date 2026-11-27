@@ -27,3 +27,15 @@ class DecisionRoutage(BaseModel):
         if len(set(self.agents)) != len(self.agents):
             raise ValueError("un agent reçoit au plus une tâche")
         return self
+
+
+def schema_decision(noms_agents: list[str]) -> type[DecisionRoutage]:
+    """Décision dont les noms d'agents sont restreints au registre, jusque dans le schéma JSON."""
+
+    class TacheConnue(Tache):
+        agent: Literal[tuple(noms_agents)]  # type: ignore[valid-type]
+
+    class Decision(DecisionRoutage):
+        taches: list[TacheConnue] = Field(default_factory=list)
+
+    return Decision
