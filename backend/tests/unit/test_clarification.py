@@ -5,9 +5,8 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
-from app.agents.registre import charger_registre
 from app.graph.clarification import lire_reponses
-from tests.faux import ANALYSE, FauxLLM, besoin, config_de, contenus, envoyer
+from tests.faux import ANALYSE, INCIDENT, FauxLLM, besoin, config_de, contenus, enveloppe_de, envoyer
 
 QUESTION_MAIL = "Quel est le contenu du message suspect ?"
 QUESTION_LOG = "Pouvez-vous fournir un extrait du log ?"
@@ -21,7 +20,7 @@ def pauses(graphe, conversation="c1"):
 def deux_agents_en_pause(construire):
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL)], "reseau": [besoin(QUESTION_LOG)]})
     graphe = construire(faux)
-    envoyer(graphe, "Mail bizarre et connexions SSH suspectes")
+    envoyer(graphe, INCIDENT)
     return faux, graphe
 
 
@@ -57,15 +56,11 @@ def test_a_la_reprise_chaque_agent_recoit_sa_reponse_puis_une_seule_synthese(con
     assert pauses(graphe) == {}
 
 
-def enveloppe_de(etat, agent):
-    return next(e for e in etat["enveloppes"] if e["agent"] == agent)
-
-
 def test_information_non_fournie_gardee_et_signalee_meme_si_l_agent_l_oublie(construire):
     oubli = {"statut": "termine", "infos_manquantes": []}
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL), oubli], "reseau": [besoin(QUESTION_LOG)]})
     graphe = construire(faux)
-    envoyer(graphe, "Mail bizarre et connexions SSH suspectes")
+    envoyer(graphe, INCIDENT)
 
     etat = reprendre(graphe, {"phishing": [""], "reseau": ["500 échecs en 2 minutes"]})
 
@@ -90,7 +85,7 @@ def test_quota_epuise_le_code_conclut_sans_nouvelle_pause_ni_gravite_inventee(co
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL), besoin("Qui est le destinataire ?")],
                                "reseau": [besoin(QUESTION_LOG)]})
     graphe = construire(faux)
-    envoyer(graphe, "Mail bizarre et connexions SSH suspectes")
+    envoyer(graphe, INCIDENT)
 
     etat = reprendre(graphe, {"phishing": ["Je ne sais pas trop"], "reseau": ["500 échecs"]})
 
@@ -133,9 +128,8 @@ def test_le_quota_repart_de_zero_a_la_demande_suivante(construire):
 
 
 @pytest.mark.parametrize("quota", [0, 2])
-def test_le_nombre_de_pauses_suit_max_clarifications(construire, charger_config, quota):
-    registre = charger_registre(charger_config().dossier_agents)
-    registre["phishing"] = registre["phishing"].model_copy(update={"max_clarifications": quota})
+def test_le_nombre_de_pauses_suit_max_clarifications(construire, registre_avec_quota, quota):
+    registre = registre_avec_quota("phishing", quota)
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL)] * (quota + 1)})
     graphe = construire(faux, registre=registre)
     envoyer(graphe, "Mail bizarre")
@@ -153,7 +147,7 @@ def test_reprise_differee_depuis_sqlite_en_mode_strict_sans_refaire_l_analyse(co
     with SqliteSaver.from_conn_string(":memory:") as memoire:
         memoire.serde = JsonPlusSerializer(allowed_msgpack_modules=None)
         premier = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL)], "reseau": [besoin(QUESTION_LOG)]})
-        envoyer(construire(premier, memoire), "Mail bizarre et connexions SSH suspectes")
+        envoyer(construire(premier, memoire), INCIDENT)
 
         plus_tard = FauxLLM([])
         graphe = construire(plus_tard, memoire)
@@ -176,9 +170,8 @@ def test_une_question_sans_reponse_reste_signalee_meme_si_l_agent_en_garde_une_a
 
 
 @pytest.mark.parametrize(("seconde_reponse", "manquantes"), [("Objet : urgent", []), ("", [QUESTION_MAIL])])
-def test_quota_2_seule_la_derniere_reponse_a_une_question_compte(construire, charger_config, seconde_reponse, manquantes):
-    registre = charger_registre(charger_config().dossier_agents)
-    registre["phishing"] = registre["phishing"].model_copy(update={"max_clarifications": 2})
+def test_quota_2_seule_la_derniere_reponse_a_une_question_compte(construire, registre_avec_quota, seconde_reponse, manquantes):
+    registre = registre_avec_quota("phishing", 2)
     conclut = {"statut": "termine", "infos_manquantes": []}
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL), besoin(QUESTION_MAIL), conclut]})
     graphe = construire(faux, registre=registre)
@@ -213,9 +206,8 @@ def test_au_dernier_tour_le_llm_ne_peut_plus_demander_d_informations(construire)
     assert "dernière analyse" not in premiere and "dernière analyse" in derniere
 
 
-def test_sans_quota_la_premiere_analyse_est_deja_la_derniere(construire, charger_config):
-    registre = charger_registre(charger_config().dossier_agents)
-    registre["phishing"] = registre["phishing"].model_copy(update={"max_clarifications": 0})
+def test_sans_quota_la_premiere_analyse_est_deja_la_derniere(construire, registre_avec_quota):
+    registre = registre_avec_quota("phishing", 0)
     faux = FauxLLM([ANALYSE])
 
     envoyer(construire(faux, registre=registre), "Mail bizarre")

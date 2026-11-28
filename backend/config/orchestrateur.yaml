@@ -117,6 +117,8 @@ information_non_fournie: information non fournie
 # Ajouté par le code en tête de la réponse, une ligne par analyse incomplète.
 avertissement_incomplet: "> ⚠️ **Analyse incomplète ({agent})**, informations manquantes : {infos}"
 gravite_non_evaluee: gravité non évaluée
+# Écrit par le code à la place d'un identifiant MITRE ou CWE hors des listes de l'agent.
+reference_retiree: "[référence retirée]"
 
 # Ajoutée à chaque prompt système.
 consigne_marqueurs: |

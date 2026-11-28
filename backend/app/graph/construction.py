@@ -31,7 +31,7 @@ def construire_graphe(config: Config, registre: dict[str, DefinitionAgent], prom
         fabrique(temperatures.routeur), prompts, registre, config.historique_routeur, tentatives, appel))
     graphe.add_node("reponse_directe", noeuds.creer_reponse_directe(
         fabrique(temperatures.agents), prompts, config.historique_routeur, appel))
-    graphe.add_node("synthese", noeuds.creer_synthese(fabrique(temperatures.synthese), prompts, appel))
+    graphe.add_node("synthese", noeuds.creer_synthese(fabrique(temperatures.synthese), prompts, registre, appel))
 
     for agent in registre.values():
         llm = fabrique(agent.temperature if agent.temperature is not None else temperatures.agents, agent.modele)

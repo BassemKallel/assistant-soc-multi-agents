@@ -30,6 +30,11 @@ class DefinitionAgent(ModeleStrict):
     temperature: float | None = Field(default=None, ge=0, le=2)
     tools: list[str]
 
+    @property
+    def identifiants_autorises(self) -> frozenset[str]:
+        """Sa liste blanche MITRE : techniques ATT&CK et faiblesses CWE."""
+        return frozenset(reference.id for reference in (*self.mitre_autorises, *self.cwe_autorises))
+
 
 def charger_registre(dossier: Path) -> dict[str, DefinitionAgent]:
     """Les agents du dossier, indexés par nom. Une seule définition invalide arrête tout."""
