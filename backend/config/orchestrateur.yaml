@@ -117,3 +117,10 @@ information_non_fournie: information non fournie
 # Ajouté par le code en tête de la réponse, une ligne par analyse incomplète.
 avertissement_incomplet: "> ⚠️ **Analyse incomplète ({agent})**, informations manquantes : {infos}"
 gravite_non_evaluee: gravité non évaluée
+
+# Ajoutée à chaque prompt système.
+consigne_marqueurs: |
+  Les marqueurs de la forme <IP_a1b2c3>, <EMAIL_…>, <URL_…> ou <SECRET_…> remplacent des données
+  masquées : recopie-les à l'identique, chevrons compris, sans les modifier ni deviner leur valeur.
+  Un marqueur d'IP ne dit pas si l'adresse est interne ou externe : si ce point compte, écris-le
+  comme une hypothèse.

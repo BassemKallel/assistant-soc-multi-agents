@@ -19,9 +19,13 @@ def besoin(*questions):
 
 
 class FauxLLM:
-    """Rend les décisions dans l'ordre et les enveloppes prévues par agent, et note chaque appel."""
+    """Rend les décisions dans l'ordre et les enveloppes prévues par agent, et note chaque appel.
 
-    def __init__(self, decisions, enveloppes=None, echecs_routeur=0):
+    Une enveloppe prévue peut être une fonction du message reçu ; `echo` fait répéter ce message en texte.
+    """
+
+    def __init__(self, decisions, enveloppes=None, echecs_routeur=0, echo=False):
+        self.echo = echo
         self.decisions, self.echecs_routeur, self.appels = list(decisions), echecs_routeur, []
         self.enveloppes = {nom: list(suite) for nom, suite in (enveloppes or {}).items()}
         self.registre = {}  # rempli par la fixture : sert à reconnaître l'agent appelant
@@ -39,7 +43,10 @@ class FauxLLM:
             agent = self._agent(messages)
             self.analyses.append((agent, messages, schema.model_json_schema()["properties"]["statut"]["enum"]))
             suite = self.enveloppes.get(agent)
-            return schema.model_validate({**ENVELOPPE, **suite.pop(0)} if suite else ENVELOPPE)
+            prevue = suite.pop(0) if suite else {}
+            if callable(prevue):
+                prevue = prevue(messages[-1].content)
+            return schema.model_validate({**ENVELOPPE, **prevue})
 
         return RunnableLambda(repondre)
 
@@ -48,7 +55,7 @@ class FauxLLM:
 
     def invoke(self, messages):
         self.appels.append(("texte", messages))
-        return AIMessage(f"réponse {len(self.appels)}")
+        return AIMessage(messages[-1].content if self.echo else f"réponse {len(self.appels)}")
 
     def messages_d_analyse(self, nom):
         return [messages for agent, messages, _ in self.analyses if agent == nom]

@@ -1,9 +1,10 @@
 """Textes envoyés au LLM : prompts de l'orchestrateur, consignes d'un agent, balises."""
 
-from langchain_core.messages import AnyMessage
+from langchain_core.messages import AnyMessage, SystemMessage
 
 from app.agents.registre import DefinitionAgent, FaiblesseCWE, TechniqueMitre
 from app.core.fichiers import ModeleStrict
+from app.security.anti_injection import neutraliser
 
 
 class Prompts(ModeleStrict):
@@ -15,11 +16,16 @@ class Prompts(ModeleStrict):
     information_non_fournie: str
     avertissement_incomplet: str  # champs {agent} et {infos}
     gravite_non_evaluee: str
+    consigne_marqueurs: str  # ajoutée à chaque prompt système
 
 
 def baliser(**blocs: str) -> str:
     """Chaque bloc entre ses balises : le prompt système les désigne comme des données."""
-    return "\n".join(f"<{nom}>\n{contenu}\n</{nom}>" for nom, contenu in blocs.items())
+    return "\n".join(f"<{nom}>\n{neutraliser(contenu)}\n</{nom}>" for nom, contenu in blocs.items())
+
+
+def prompt_systeme(texte: str, prompts: Prompts) -> SystemMessage:
+    return SystemMessage(f"{texte}\n{prompts.consigne_marqueurs}")
 
 
 def lister_precisions(precisions: list[dict], non_fournie: str) -> str:

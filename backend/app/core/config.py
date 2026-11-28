@@ -1,5 +1,6 @@
 """Configuration : config/settings.yaml, surchargé par .env puis par l'environnement."""
 
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -45,6 +46,8 @@ class Config(BaseSettings):
     fichier_orchestrateur: Path
     sqlite_chemin: Path
     masquage_actif: bool
+    domaines_internes: list[str]
+    motifs_secrets: list[re.Pattern[str]]  # compilés au chargement : un motif invalide empêche le démarrage
     historique_routeur: int = Field(ge=0)
     cors_origines: list[str]
     niveau_logs: Literal["DEBUG", "INFO", "WARNING", "ERROR"]

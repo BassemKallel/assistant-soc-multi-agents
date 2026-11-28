@@ -32,3 +32,8 @@ def test_variable_d_environnement_prioritaire_sur_env(charger_config, monkeypatc
 def test_fournisseur_inconnu_refuse(charger_config):
     with pytest.raises(ValidationError):
         charger_config("LLM__FOURNISSEUR=autre\n")
+
+
+def test_un_motif_de_secret_invalide_empeche_le_demarrage(charger_config):
+    with pytest.raises(ValidationError):
+        charger_config('MOTIFS_SECRETS=["("]\n')

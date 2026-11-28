@@ -10,7 +10,8 @@ from app.graph.prompts import Prompts
 
 @pytest.fixture(autouse=True)
 def environnement_propre(monkeypatch):
-    for nom in ("LLM__FOURNISSEUR", "GEMINI_API_KEY", "GROQ_API_KEY", "HISTORIQUE_ROUTEUR"):
+    for nom in ("LLM__FOURNISSEUR", "GEMINI_API_KEY", "GROQ_API_KEY", "HISTORIQUE_ROUTEUR",
+                "DOMAINES_INTERNES", "MOTIFS_SECRETS", "MASQUAGE_ACTIF"):
         monkeypatch.delenv(nom, raising=False)
 
 
