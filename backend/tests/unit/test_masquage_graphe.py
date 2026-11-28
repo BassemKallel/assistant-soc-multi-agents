@@ -8,7 +8,7 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
-from tests.faux import ANALYSE, SALUTATION, FauxLLM, besoin, config_de, envoyer
+from tests.faux import ANALYSE, SALUTATION, FauxLLM, besoin, config_de, enveloppe_de, envoyer
 
 DEMANDE = ("Alerte depuis 203.0.113.45 sur https://intranet.entreprise.example/login, "
            "compte alice@entreprise.example, password=Abc123!")
@@ -63,7 +63,7 @@ def test_questions_enveloppes_et_reponse_montrent_les_vraies_valeurs(construire)
     questions, etat = derouler(graphe)
 
     assert questions == ["Quel mail vient de 203.0.113.45 ?"]
-    phishing = next(e for e in etat["enveloppes"] if e["agent"] == "phishing")
+    phishing = enveloppe_de(etat, "phishing")
     assert "Origine 10.9.8.7" in phishing["constats"]
     reponse = etat["messages"][-1].content
     assert "203.0.113.45" in reponse and "Abc123!" in reponse and not re.search(r"(IP|EMAIL|URL|SECRET)_[0-9a-f]{6}", reponse)

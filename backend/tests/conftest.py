@@ -38,3 +38,15 @@ def construire(charger_config):
         return construire_graphe(config, faux.registre, prompts, lambda *a, **k: faux, memoire or InMemorySaver())
 
     return construire_avec
+
+
+@pytest.fixture
+def registre_avec_quota(charger_config):
+    """Le vrai registre, avec un autre `max_clarifications` pour un agent."""
+
+    def avec(agent, quota):
+        registre = charger_registre(charger_config().dossier_agents)
+        registre[agent] = registre[agent].model_copy(update={"max_clarifications": quota})
+        return registre
+
+    return avec

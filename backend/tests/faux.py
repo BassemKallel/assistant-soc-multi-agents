@@ -10,6 +10,7 @@ ANALYSE = {"type_demande": "analyse", "taches": [
     {"agent": "phishing", "tache": "Analyser l'e-mail"},
     {"agent": "reseau", "tache": "Analyser le log SSH"},
 ]}
+INCIDENT = "Mail bizarre et connexions SSH suspectes"  # concerne les 2 agents d'ANALYSE
 ENVELOPPE = {"agent": "nom-invente", "statut": "termine", "gravite": "elevee", "confiance": 0.8}
 
 
@@ -82,3 +83,7 @@ def envoyer(graphe, demande, conversation="c1"):
 
 def contenus(faux, nom):
     return [messages[-1].content for n, messages in faux.appels if n == nom]
+
+
+def enveloppe_de(etat, agent):
+    return next(e for e in etat["enveloppes"] if e["agent"] == agent)
