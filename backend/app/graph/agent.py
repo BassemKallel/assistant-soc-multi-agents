@@ -4,17 +4,17 @@ Un sous-graphe par agent : dans un graphe plat, la synthèse s'exécutait pendan
 étaient en pause. Ici elle attend la fin de tous les agents.
 """
 
+from collections.abc import Callable
 from typing import Annotated, TypedDict
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from app.agents.registre import DefinitionAgent
 from app.graph.clarification import conclure, lire_reponses
-from app.graph.etat import cumuler
-from app.graph.prompts import Prompts, baliser, consignes, lister_precisions
+from app.graph.etat import cumuler, reunir
+from app.graph.prompts import Prompts, consignes, lister_precisions, prompt_systeme
 from app.schemas.enveloppe import EnveloppeAgent, EnveloppeDernierTour
 
 
@@ -22,6 +22,8 @@ class EntreeAgent(TypedDict):
     # Un dictionnaire : LangGraph l'enregistre dans SQLite et le relit même en mode strict.
     tache: str
     demande: str
+    cle_masquage: str
+    correspondance: Annotated[dict[str, str], reunir]
 
 
 class EtatAgent(EntreeAgent, total=False):
@@ -32,14 +34,15 @@ class EtatAgent(EntreeAgent, total=False):
 
 
 class SortieAgent(TypedDict):
+    correspondance: Annotated[dict[str, str], reunir]
     enveloppes: Annotated[list[dict], cumuler]
 
 
-def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int):
+def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int, appeler: Callable):
     texte_systeme = consignes(agent, prompts)
 
     def preparer(systeme: str, schema: type[EnveloppeAgent]):
-        return SystemMessage(systeme), llm.with_structured_output(schema).with_retry(stop_after_attempt=tentatives)
+        return prompt_systeme(systeme, prompts), llm.with_structured_output(schema).with_retry(stop_after_attempt=tentatives)
 
     avec_question = preparer(texte_systeme, EnveloppeAgent)
     sans_question = preparer(f"{texte_systeme}\n{prompts.consigne_dernier_tour}", EnveloppeDernierTour)
@@ -52,10 +55,12 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
         dernier_tour = etat.get("clarifications_posees", 0) >= agent.max_clarifications
         systeme, chaine = sans_question if dernier_tour else avec_question
         # Le nom vient du registre, jamais du LLM.
-        enveloppe = chaine.invoke([systeme, HumanMessage(baliser(**blocs))]).model_copy(update={"agent": agent.nom})
+        sortie, table = appeler(chaine, systeme, blocs, etat)
+        enveloppe = sortie.model_copy(update={"agent": agent.nom})
         if enveloppe.statut == "besoin_infos" and not dernier_tour:
-            return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes})
-        return Command(goto=END, update={"enveloppes": [conclure(enveloppe, etat.get("precisions", []))]})
+            return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes, "correspondance": table})
+        conclusion = conclure(enveloppe, etat.get("precisions", []))
+        return Command(goto=END, update={"enveloppes": [conclusion], "correspondance": table})
 
     def precisions(etat: EtatAgent) -> dict:
         # Nœud à part : à la reprise, LangGraph le ré-exécute depuis le début, sans refaire l'analyse.

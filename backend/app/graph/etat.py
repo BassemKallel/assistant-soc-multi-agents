@@ -11,8 +11,15 @@ def cumuler(actuelles: list[dict] | None, nouvelles: list[dict] | None) -> list[
     return [] if nouvelles is None else (actuelles or []) + nouvelles
 
 
+def reunir(actuelle: dict[str, str] | None, nouvelle: dict[str, str] | None) -> dict[str, str]:
+    """Réunit des tables de correspondance : un marqueur désigne toujours la même valeur."""
+    return {**(actuelle or {}), **(nouvelle or {})}
+
+
 class Etat(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]
     # Dictionnaires plutôt que modèles Pydantic : le checkpointer SQLite les sérialise sans configuration.
+    cle_masquage: str  # clé de masquage de la conversation, créée à la première demande
+    correspondance: Annotated[dict[str, str], reunir]  # marqueur → vraie valeur, jamais envoyée au LLM
     decision: dict
     enveloppes: Annotated[list[dict], cumuler]
