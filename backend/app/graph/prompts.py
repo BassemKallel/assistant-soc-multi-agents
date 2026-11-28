@@ -16,6 +16,7 @@ class Prompts(ModeleStrict):
     information_non_fournie: str
     avertissement_incomplet: str  # champs {agent} et {infos}
     gravite_non_evaluee: str
+    reference_retiree: str  # écrit à la place d'un identifiant MITRE hors liste blanche
     consigne_marqueurs: str  # ajoutée à chaque prompt système
 
 

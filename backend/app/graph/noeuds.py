@@ -2,6 +2,7 @@
 
 import secrets
 from collections.abc import Callable
+from functools import partial
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, SystemMessage
@@ -11,6 +12,7 @@ from app.graph.clarification import composer_avertissement
 from app.graph.etat import Etat
 from app.graph.prompts import Prompts, historique, presenter_agents, prompt_systeme
 from app.schemas.routage import schema_decision
+from app.security.validateur_mitre import filtrer_texte
 
 
 def demande_courante(etat: Etat) -> str:
@@ -18,10 +20,10 @@ def demande_courante(etat: Etat) -> str:
 
 
 def _repondre(appeler: Callable, llm: BaseChatModel, systeme: SystemMessage, blocs: dict, etat: Etat,
-              entete: str = "") -> dict:
-    """Ajoute à la conversation la réponse en texte du LLM, précédée de `entete` s'il y en a un."""
+              entete: str = "", filtrer: Callable[[str], str] = str) -> dict:
+    """Ajoute à la conversation la réponse en texte du LLM, filtrée et précédée de `entete` s'il y en a un."""
     texte, table = appeler(llm, systeme, blocs, etat)
-    return {"messages": [AIMessage("\n\n".join(filter(None, [entete, texte])))], "correspondance": table}
+    return {"messages": [AIMessage("\n\n".join(filter(None, [entete, filtrer(texte)])))], "correspondance": table}
 
 
 def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, DefinitionAgent],
@@ -38,13 +40,16 @@ def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, Defi
     return routeur
 
 
-def creer_synthese(llm: BaseChatModel, prompts: Prompts, appeler: Callable):
+def creer_synthese(llm: BaseChatModel, prompts: Prompts, registre: dict[str, DefinitionAgent], appeler: Callable):
     systeme = prompt_systeme(prompts.synthese, prompts)
 
     def synthese(etat: Etat) -> dict:
         blocs = {"demande_analyste": demande_courante(etat), "enveloppes": etat["enveloppes"]}
         entete = composer_avertissement(etat["enveloppes"], prompts.avertissement_incomplet, prompts.gravite_non_evaluee)
-        return _repondre(appeler, llm, systeme, blocs, etat, entete)
+        # Seules comptent les listes des agents sollicités.
+        autorises = frozenset().union(*(registre[e["agent"]].identifiants_autorises for e in etat["enveloppes"]))
+        filtrer = partial(filtrer_texte, autorises=autorises, remplacement=prompts.reference_retiree)
+        return _repondre(appeler, llm, systeme, blocs, etat, entete, filtrer)
 
     return synthese
 

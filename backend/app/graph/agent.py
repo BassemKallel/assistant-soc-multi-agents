@@ -16,6 +16,7 @@ from app.graph.clarification import conclure, lire_reponses
 from app.graph.etat import cumuler, reunir
 from app.graph.prompts import Prompts, consignes, lister_precisions, prompt_systeme
 from app.schemas.enveloppe import EnveloppeAgent, EnveloppeDernierTour
+from app.security.validateur_mitre import valider_enveloppe
 
 
 class EntreeAgent(TypedDict):
@@ -54,9 +55,10 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
             blocs["precisions_analyste"] = lister_precisions(etat["precisions"], prompts.information_non_fournie)
         dernier_tour = etat.get("clarifications_posees", 0) >= agent.max_clarifications
         systeme, chaine = sans_question if dernier_tour else avec_question
-        # Le nom vient du registre, jamais du LLM.
         sortie, table = appeler(chaine, systeme, blocs, etat)
-        enveloppe = sortie.model_copy(update={"agent": agent.nom})
+        # Le nom vient du registre, jamais du LLM. La liste blanche passe avant la question comme la conclusion.
+        nommee = sortie.model_copy(update={"agent": agent.nom})
+        enveloppe = valider_enveloppe(nommee, agent.identifiants_autorises, prompts.reference_retiree)
         if enveloppe.statut == "besoin_infos" and not dernier_tour:
             return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes, "correspondance": table})
         conclusion = conclure(enveloppe, etat.get("precisions", []))
