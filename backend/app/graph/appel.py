@@ -5,12 +5,24 @@ L'état garde le texte brut ; le fournisseur ne reçoit que des marqueurs (ADR 0
 
 import json
 
+from langchain_core.exceptions import OutputParserException
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
+from pydantic import BaseModel, ValidationError
 
 from app.graph.prompts import baliser
 from app.security.anti_injection import neutraliser
 from app.security.masquage import Regles, masquer_structure, parcourir, restaurer
+
+
+def chaine_structuree(llm: BaseChatModel, schema: type[BaseModel], tentatives: int) -> Runnable:
+    """Sortie structurée, redemandée seulement si Pydantic la refuse.
+
+    Pas de nouvelle tentative ici pour le fournisseur : son client en fait déjà, et un 429 coûterait le double.
+    """
+    return llm.with_structured_output(schema).with_retry(
+        retry_if_exception_type=(OutputParserException, ValidationError), stop_after_attempt=tentatives)
 
 
 def appeler(regles: Regles, llm: Runnable, systeme: SystemMessage, blocs: dict, etat: dict):

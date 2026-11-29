@@ -13,6 +13,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from app.agents.registre import DefinitionAgent
+from app.graph.appel import chaine_structuree
 from app.graph.clarification import conclure, lire_reponses
 from app.graph.etat import Etat, cumuler, reunir
 from app.graph.noeuds import demande_courante
@@ -64,7 +65,7 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
     texte_systeme = consignes(agent, prompts)
 
     def preparer(systeme: str, schema: type[EnveloppeAgent]):
-        return prompt_systeme(systeme, prompts), llm.with_structured_output(schema).with_retry(stop_after_attempt=tentatives)
+        return prompt_systeme(systeme, prompts), chaine_structuree(llm, schema, tentatives)
 
     avec_question = preparer(texte_systeme, EnveloppeAgent)
     sans_question = preparer(f"{texte_systeme}\n{prompts.consigne_dernier_tour}", EnveloppeDernierTour)

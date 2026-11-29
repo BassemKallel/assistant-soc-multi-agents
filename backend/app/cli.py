@@ -5,12 +5,10 @@ Lancement depuis backend/ : uv run python -m app.cli [--conversation ID]
 
 import argparse
 import sys
-import warnings
 from functools import partial
 from uuid import uuid4
 
 from langchain_core.messages import HumanMessage
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command, Interrupt
 
 from app.agents.registre import charger_registre
@@ -19,9 +17,7 @@ from app.core.fichiers import lire_yaml
 from app.graph.construction import construire_graphe
 from app.graph.prompts import Prompts
 from app.llm.fabrique import creer_llm
-
-# Température ignorée par gemini-3.5-flash-lite : limite acceptée le 26/11, inutile de la répéter à chaque appel.
-warnings.filterwarnings("ignore", message=".*fixed sampling.*")
+from app.storage.conversations import ouvrir_checkpointer
 
 
 def lire_demande(invite: str = "Analyste > ") -> str | None:
@@ -101,8 +97,7 @@ def main() -> None:
     conversation = parametres.parse_args().conversation or str(uuid4())
 
     config = Config()
-    config.sqlite_chemin.parent.mkdir(parents=True, exist_ok=True)
-    with SqliteSaver.from_conn_string(str(config.sqlite_chemin)) as memoire:
+    with ouvrir_checkpointer(config) as memoire:
         graphe = construire_graphe(
             config,
             charger_registre(config.dossier_agents),

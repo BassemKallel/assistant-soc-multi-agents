@@ -16,6 +16,13 @@ llm:
 dossier_agents: config/agents # relatif à backend/
 fichier_orchestrateur: config/orchestrateur.yaml # relatif à backend/
 sqlite_chemin: data/conversations.sqlite # relatif à backend/
+checkpointer: sqlite # seule valeur acceptée pour l'instant
+titre_longueur_max: 60 # caractères du 1er message gardés comme titre d'une conversation
+# En-têtes Host acceptés par l'API. Sans authentification, cela bloque le « DNS rebinding » :
+# un site web ne peut pas faire pointer son nom vers cette machine pour lire les conversations.
+hotes_autorises:
+  - localhost
+  - 127.0.0.1
 masquage_actif: true
 # Les URL et e-mails de ces domaines (et de leurs sous-domaines) sont masqués. Mettez les vôtres.
 domaines_internes:

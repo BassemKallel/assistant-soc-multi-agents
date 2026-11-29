@@ -1,5 +1,6 @@
 """Faux LLM et aides communes aux tests du graphe : aucun appel réseau."""
 
+from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableLambda
 
@@ -25,8 +26,8 @@ class FauxLLM:
     Une enveloppe prévue peut être une fonction du message reçu ; `echo` fait répéter ce message en texte.
     """
 
-    def __init__(self, decisions, enveloppes=None, echecs_routeur=0, echo=False):
-        self.echo = echo
+    def __init__(self, decisions, enveloppes=None, echecs_routeur=0, echo=False, pannes_texte=()):
+        self.echo, self.pannes_texte = echo, list(pannes_texte)
         self.decisions, self.echecs_routeur, self.appels = list(decisions), echecs_routeur, []
         self.enveloppes = {nom: list(suite) for nom, suite in (enveloppes or {}).items()}
         self.registre = {}  # rempli par la fixture : sert à reconnaître l'agent appelant
@@ -38,8 +39,11 @@ class FauxLLM:
                 self.appels.append(("Decision", messages))
                 if self.echecs_routeur:
                     self.echecs_routeur -= 1
-                    raise ValueError("sortie refusée")
-                return schema.model_validate(self.decisions.pop(0))
+                    raise OutputParserException("sortie refusée")
+                decision = self.decisions.pop(0)
+                if callable(decision):
+                    decision = decision(messages[-1].content)
+                return schema.model_validate(decision)
             self.appels.append(("Enveloppe", messages))
             agent = self._agent(messages)
             self.analyses.append((agent, messages, schema.model_json_schema()["properties"]["statut"]["enum"]))
@@ -56,6 +60,8 @@ class FauxLLM:
 
     def invoke(self, messages):
         self.appels.append(("texte", messages))
+        if self.pannes_texte:
+            self.pannes_texte.pop(0)(messages[-1].content)
         return AIMessage(messages[-1].content if self.echo else f"réponse {len(self.appels)}")
 
     def messages_d_analyse(self, nom):

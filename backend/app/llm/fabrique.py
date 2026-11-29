@@ -1,10 +1,15 @@
 """Fabrique de modèles : un fournisseur de plus = une entrée ici et dans la config."""
 
+import warnings
+
 from langchain_core.language_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 
 from app.core.config import Config, Fournisseur
+
+# Température ignorée par gemini-3.5-flash-lite : limite acceptée le 26/11, inutile de la répéter à chaque appel.
+warnings.filterwarnings("ignore", message=".*fixed sampling.*")
 
 # Pour chaque fournisseur : sa classe LangChain et l'attribut de Config qui porte sa clé.
 _FOURNISSEURS: dict[Fournisseur, tuple[type[BaseChatModel], str]] = {

@@ -7,6 +7,13 @@ from app.core.fichiers import ModeleStrict
 from app.security.anti_injection import neutraliser
 
 
+class MessagesErreur(ModeleStrict):
+    quota: str
+    delai: str
+    fournisseur: str
+    interne: str
+
+
 class Prompts(ModeleStrict):
     routeur: str
     consignes_agents: str
@@ -18,6 +25,7 @@ class Prompts(ModeleStrict):
     gravite_non_evaluee: str
     reference_retiree: str  # écrit à la place d'un identifiant MITRE hors liste blanche
     consigne_marqueurs: str  # ajoutée à chaque prompt système
+    messages_erreur: MessagesErreur  # montrés à l'analyste par l'API, jamais envoyés au LLM
 
 
 def baliser(**blocs: str) -> str:

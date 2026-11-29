@@ -8,6 +8,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, SystemMessage
 
 from app.agents.registre import DefinitionAgent
+from app.graph.appel import chaine_structuree
 from app.graph.clarification import composer_avertissement
 from app.graph.etat import Etat
 from app.graph.prompts import Prompts, historique, presenter_agents, prompt_systeme
@@ -29,7 +30,7 @@ def _repondre(appeler: Callable, llm: BaseChatModel, systeme: SystemMessage, blo
 def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, DefinitionAgent],
                   echanges: int, tentatives: int, appeler: Callable):
     systeme = prompt_systeme(prompts.routeur.format(agents=presenter_agents(registre)), prompts)
-    chaine = llm.with_structured_output(schema_decision(list(registre))).with_retry(stop_after_attempt=tentatives)
+    chaine = chaine_structuree(llm, schema_decision(list(registre)), tentatives)
 
     def routeur(etat: Etat) -> dict:
         cle = etat.get("cle_masquage") or secrets.token_hex(16)
