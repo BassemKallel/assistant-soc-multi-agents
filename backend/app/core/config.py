@@ -45,6 +45,9 @@ class Config(BaseSettings):
     dossier_agents: Path
     fichier_orchestrateur: Path
     sqlite_chemin: Path
+    checkpointer: Literal["sqlite"]  # PostgresSaver est une perspective
+    titre_longueur_max: int = Field(ge=1)
+    hotes_autorises: list[str] = Field(min_length=1)
     masquage_actif: bool
     domaines_internes: list[str]
     motifs_secrets: list[re.Pattern[str]]  # compilés au chargement : un motif invalide empêche le démarrage

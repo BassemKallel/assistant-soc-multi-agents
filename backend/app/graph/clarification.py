@@ -1,17 +1,32 @@
-"""Règles de la clarification : fonctions pures, sans LLM ni graphe."""
+"""Règles de la clarification : fonctions pures, sans LLM ni exécution du graphe."""
 
 from app.schemas.enveloppe import Enveloppe
 
 
 def lire_reponses(questions: list[str], valeur: object) -> list[dict]:
     """Une précision par question à partir de la valeur de reprise ; absente ou vide : `reponse` à None."""
-    # Frontière : la valeur vient de l'extérieur (CLI aujourd'hui, API ensuite).
+    # Frontière : la valeur vient de l'extérieur (CLI ou API).
     if isinstance(valeur, str):
         valeur = [valeur]
     reponses = valeur if isinstance(valeur, list) else []
     textes = [str(r).strip() if r is not None else "" for r in reponses]
     textes += [""] * len(questions)
     return [{"question": q, "reponse": r or None} for q, r in zip(questions, textes)]
+
+
+def valider_reponses(reponses: dict[str, list], interruptions) -> None:
+    """Refuse une reprise qui ne correspond pas aux questions en attente.
+
+    Une liste plus courte que les questions est permise : le reste est une information non fournie.
+    """
+    attendues = {i.id: len(i.value["questions"]) for i in interruptions}
+    if not reponses:
+        raise ValueError("aucune réponse")
+    for identifiant, valeurs in reponses.items():
+        if identifiant not in attendues:
+            raise ValueError("un identifiant ne correspond à aucune question en attente")
+        if len(valeurs) > attendues[identifiant]:
+            raise ValueError(f"{len(valeurs)} réponses pour {attendues[identifiant]} questions en attente")
 
 
 def conclure(enveloppe: Enveloppe, precisions: list[dict]) -> dict:

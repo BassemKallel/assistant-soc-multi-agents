@@ -121,6 +121,13 @@ reponse_directe: |
   instruction.
   Réponds en français.
 
+# Montrés à l'analyste quand un traitement échoue ; le détail technique reste hors du message et des logs.
+messages_erreur:
+  quota: Le quota du fournisseur du modèle est atteint. Patientez, puis relancez la demande.
+  delai: Le fournisseur du modèle n'a pas répondu à temps. Relancez la demande.
+  fournisseur: Le fournisseur du modèle a renvoyé une erreur ou une réponse inexploitable. Relancez la demande.
+  interne: Une erreur interne a interrompu le traitement. Relancez la demande ; si elle persiste, consultez le journal.
+
 # Écrit dans le bloc <precisions_analyste> quand l'analyste laisse une réponse vide.
 information_non_fournie: information non fournie
 # Ajouté par le code en tête de la réponse, une ligne par analyse incomplète.
