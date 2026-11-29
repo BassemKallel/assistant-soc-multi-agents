@@ -104,7 +104,7 @@ def test_chaque_prompt_systeme_demande_de_recopier_les_marqueurs(construire):
     envoyer(graphe, "Merci")
 
     systemes = [messages[0].content for _, messages in faux.appels]
-    assert len(systemes) >= 6 and all("recopie-les à l'identique" in s for s in systemes)
+    assert len(systemes) >= 6 and all("recopie-le à l'identique" in s for s in systemes)
 
 
 def test_une_sortie_d_agent_refusee_est_relancee_une_fois(construire):

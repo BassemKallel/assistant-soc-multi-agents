@@ -42,7 +42,8 @@ def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, Defi
 
 
 def creer_synthese(llm: BaseChatModel, prompts: Prompts, registre: dict[str, DefinitionAgent], appeler: Callable):
-    systeme = prompt_systeme(prompts.synthese, prompts)
+    complete = prompt_systeme(prompts.synthese, prompts)
+    incomplete = prompt_systeme(f"{prompts.synthese}\n{prompts.synthese_incomplete}", prompts)
 
     def synthese(etat: Etat) -> dict:
         blocs = {"demande_analyste": demande_courante(etat), "enveloppes": etat["enveloppes"]}
@@ -50,7 +51,7 @@ def creer_synthese(llm: BaseChatModel, prompts: Prompts, registre: dict[str, Def
         # Seules comptent les listes des agents sollicités.
         autorises = frozenset().union(*(registre[e["agent"]].identifiants_autorises for e in etat["enveloppes"]))
         filtrer = partial(filtrer_texte, autorises=autorises, remplacement=prompts.reference_retiree)
-        return _repondre(appeler, llm, systeme, blocs, etat, entete, filtrer)
+        return _repondre(appeler, llm, incomplete if entete else complete, blocs, etat, entete, filtrer)
 
     return synthese
 
