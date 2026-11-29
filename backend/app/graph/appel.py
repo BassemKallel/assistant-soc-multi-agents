@@ -9,7 +9,8 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 
 from app.graph.prompts import baliser
-from app.security.masquage import Regles, masquer_structure, restaurer
+from app.security.anti_injection import neutraliser
+from app.security.masquage import Regles, masquer_structure, parcourir, restaurer
 
 
 def appeler(regles: Regles, llm: Runnable, systeme: SystemMessage, blocs: dict, etat: dict):
@@ -21,7 +22,9 @@ def appeler(regles: Regles, llm: Runnable, systeme: SystemMessage, blocs: dict, 
     """
     connues = etat.get("correspondance", {})
     masques, table = masquer_structure(blocs, etat["cle_masquage"], regles, connues)
-    contenu = baliser(**{nom: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2)
+    # Neutraliser chaque texte avant JSON : un saut de ligne y devient « \n » et cacherait la balise.
+    contenu = baliser(**{nom: v if isinstance(v, str)
+                         else json.dumps(parcourir(v, neutraliser), ensure_ascii=False, indent=2)
                          for nom, v in masques.items()})
     sortie = llm.invoke([systeme, HumanMessage(contenu)])
     toutes = {**connues, **table}

@@ -5,6 +5,7 @@ Un sous-graphe par agent : dans un graphe plat, la synthèse s'exécutait pendan
 """
 
 from collections.abc import Callable
+from operator import add
 from typing import Annotated, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -13,8 +14,9 @@ from langgraph.types import Command, interrupt
 
 from app.agents.registre import DefinitionAgent
 from app.graph.clarification import conclure, lire_reponses
-from app.graph.etat import cumuler, reunir
-from app.graph.prompts import Prompts, consignes, lister_precisions, prompt_systeme
+from app.graph.etat import Etat, cumuler, reunir
+from app.graph.noeuds import demande_courante
+from app.graph.prompts import Prompts, consignes, historique, lister_precisions, presenter_analyses, prompt_systeme
 from app.schemas.enveloppe import EnveloppeAgent, EnveloppeDernierTour
 from app.security.validateur_mitre import valider_enveloppe
 
@@ -23,6 +25,9 @@ class EntreeAgent(TypedDict):
     # Un dictionnaire : LangGraph l'enregistre dans SQLite et le relit même en mode strict.
     tache: str
     demande: str
+    # Pas le même nom que la sortie « analyses » : le parent enregistrerait les anciennes une 2e fois.
+    analyses_precedentes: list[dict]
+    historique: str
     cle_masquage: str
     correspondance: Annotated[dict[str, str], reunir]
 
@@ -32,11 +37,27 @@ class EtatAgent(EntreeAgent, total=False):
     precisions: list[dict]  # questions posées et réponses de l'analyste
     clarifications_posees: int  # repart de zéro à chaque demande, avec le sous-graphe
     enveloppes: Annotated[list[dict], cumuler]
+    analyses: Annotated[list[dict], add]
 
 
 class SortieAgent(TypedDict):
     correspondance: Annotated[dict[str, str], reunir]
     enveloppes: Annotated[list[dict], cumuler]
+    analyses: Annotated[list[dict], add]
+
+
+def entree_agent(agent: DefinitionAgent, tache: str, etat: Etat) -> EntreeAgent:
+    """Ce que l'agent reçoit pour la demande courante, dans les limites écrites dans son YAML."""
+    siennes = [analyse for analyse in etat.get("analyses", []) if analyse["agent"] == agent.nom]
+    limite = agent.max_enveloppes_precedentes
+    return EntreeAgent(
+        tache=tache,
+        demande=demande_courante(etat),
+        analyses_precedentes=siennes[-limite:] if limite else [],  # [-0:] rendrait tout
+        historique=historique(etat["messages"], agent.historique_messages),
+        cle_masquage=etat["cle_masquage"],
+        correspondance=etat.get("correspondance", {}),
+    )
 
 
 def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int, appeler: Callable):
@@ -50,7 +71,13 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
     noeud_analyse, noeud_precisions = f"analyse_{agent.nom}", f"precisions_{agent.nom}"
 
     def analyse(etat: EtatAgent) -> Command:
-        blocs = {"tache": etat["tache"], "demande_analyste": etat["demande"]}
+        blocs = {"tache": etat["tache"]}
+        # .get : une pause enregistrée avant ces champs doit pouvoir reprendre.
+        if etat.get("analyses_precedentes"):
+            blocs["analyses_precedentes"] = presenter_analyses(etat["analyses_precedentes"], prompts.information_non_fournie)
+        if etat.get("historique"):
+            blocs["historique"] = etat["historique"]
+        blocs["demande_analyste"] = etat["demande"]
         if etat.get("precisions"):
             blocs["precisions_analyste"] = lister_precisions(etat["precisions"], prompts.information_non_fournie)
         dernier_tour = etat.get("clarifications_posees", 0) >= agent.max_clarifications
@@ -62,7 +89,10 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
         if enveloppe.statut == "besoin_infos" and not dernier_tour:
             return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes, "correspondance": table})
         conclusion = conclure(enveloppe, etat.get("precisions", []))
-        return Command(goto=END, update={"enveloppes": [conclusion], "correspondance": table})
+        analyse_conclue = {"agent": agent.nom, "tache": etat["tache"], "demande": etat["demande"],
+                           "precisions": etat.get("precisions", []), "enveloppe": conclusion}
+        return Command(goto=END, update={"enveloppes": [conclusion], "analyses": [analyse_conclue],
+                                         "correspondance": table})
 
     def precisions(etat: EtatAgent) -> dict:
         # Nœud à part : à la reprise, LangGraph le ré-exécute depuis le début, sans refaire l'analyse.

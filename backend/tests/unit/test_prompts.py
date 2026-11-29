@@ -2,7 +2,8 @@ import pytest
 
 from app.graph.prompts import baliser
 
-BALISES = ["tache", "demande_analyste", "precisions_analyste", "historique", "enveloppes", "type_demande", "resultats_outils"]
+BALISES = ["tache", "demande_analyste", "precisions_analyste", "historique", "enveloppes", "type_demande", "resultats_outils",
+           "analyses_precedentes"]
 
 
 @pytest.mark.parametrize("balise", BALISES)

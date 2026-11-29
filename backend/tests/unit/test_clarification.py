@@ -128,8 +128,8 @@ def test_le_quota_repart_de_zero_a_la_demande_suivante(construire):
 
 
 @pytest.mark.parametrize("quota", [0, 2])
-def test_le_nombre_de_pauses_suit_max_clarifications(construire, registre_avec_quota, quota):
-    registre = registre_avec_quota("phishing", quota)
+def test_le_nombre_de_pauses_suit_max_clarifications(construire, registre_avec, quota):
+    registre = registre_avec("phishing", max_clarifications=quota)
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL)] * (quota + 1)})
     graphe = construire(faux, registre=registre)
     envoyer(graphe, "Mail bizarre")
@@ -170,8 +170,8 @@ def test_une_question_sans_reponse_reste_signalee_meme_si_l_agent_en_garde_une_a
 
 
 @pytest.mark.parametrize(("seconde_reponse", "manquantes"), [("Objet : urgent", []), ("", [QUESTION_MAIL])])
-def test_quota_2_seule_la_derniere_reponse_a_une_question_compte(construire, registre_avec_quota, seconde_reponse, manquantes):
-    registre = registre_avec_quota("phishing", 2)
+def test_quota_2_seule_la_derniere_reponse_a_une_question_compte(construire, registre_avec, seconde_reponse, manquantes):
+    registre = registre_avec("phishing", max_clarifications=2)
     conclut = {"statut": "termine", "infos_manquantes": []}
     faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL), besoin(QUESTION_MAIL), conclut]})
     graphe = construire(faux, registre=registre)
@@ -206,8 +206,8 @@ def test_au_dernier_tour_le_llm_ne_peut_plus_demander_d_informations(construire)
     assert "dernière analyse" not in premiere and "dernière analyse" in derniere
 
 
-def test_sans_quota_la_premiere_analyse_est_deja_la_derniere(construire, registre_avec_quota):
-    registre = registre_avec_quota("phishing", 0)
+def test_sans_quota_la_premiere_analyse_est_deja_la_derniere(construire, registre_avec):
+    registre = registre_avec("phishing", max_clarifications=0)
     faux = FauxLLM([ANALYSE])
 
     envoyer(construire(faux, registre=registre), "Mail bizarre")

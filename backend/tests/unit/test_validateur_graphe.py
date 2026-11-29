@@ -30,8 +30,8 @@ def test_la_question_affichee_a_l_analyste_est_filtree(construire):
     assert pause.value["questions"] == [f"Le mail évoque-t-il {RETIREE} ?"]
 
 
-def test_une_conclusion_ecrite_par_le_code_est_filtree(construire, registre_avec_quota):
-    registre = registre_avec_quota("phishing", 0)
+def test_une_conclusion_ecrite_par_le_code_est_filtree(construire, registre_avec):
+    registre = registre_avec("phishing", max_clarifications=0)
     faux = FauxLLM([ANALYSE], {"phishing": [besoin("Le mail évoque-t-il T9999 ?")]})
 
     etat = envoyer(construire(faux, registre=registre), INCIDENT)

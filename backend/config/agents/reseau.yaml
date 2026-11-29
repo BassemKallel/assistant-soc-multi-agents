@@ -21,6 +21,8 @@ prompt: |
 infos_indispensables:
   - Un extrait de log ou une description chiffrée (volume, période, service visé).
 max_clarifications: 1
+max_enveloppes_precedentes: 3
+historique_messages: 0
 # Vérifiées sur attack.mitre.org et cwe.mitre.org le 26/11/2026.
 mitre_autorises:
   - {id: T1110, nom: "Brute Force"}

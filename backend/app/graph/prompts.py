@@ -33,9 +33,20 @@ def lister_precisions(precisions: list[dict], non_fournie: str) -> str:
     return "\n".join(f"Question : {p['question']}\nRéponse : {p['reponse'] or non_fournie}" for p in precisions)
 
 
-def historique(messages: list[AnyMessage], echanges: int) -> str:
-    """Les `echanges` derniers échanges avant la demande courante, en texte."""
-    precedents = messages[:-1][-2 * echanges :] if echanges else []
+def presenter_analyses(analyses: list[dict], non_fournie: str) -> list[dict]:
+    """Les analyses précédentes d'un agent, dans les mots où il les a connues."""
+    presentees = []
+    for analyse in analyses:
+        precisions = lister_precisions(analyse["precisions"], non_fournie)
+        presentees.append({"tache": analyse["tache"], "demande_analyste": analyse["demande"],
+                           **({"precisions_analyste": precisions} if precisions else {}),
+                           "enveloppe": analyse["enveloppe"]})
+    return presentees
+
+
+def historique(messages: list[AnyMessage], nombre: int) -> str:
+    """Les `nombre` derniers messages avant la demande courante, en texte."""
+    precedents = messages[:-1][-nombre:] if nombre else []
     roles = {"human": "Analyste", "ai": "Assistant"}
     return "\n".join(f"{roles[m.type]} : {m.text}" for m in precedents)
 

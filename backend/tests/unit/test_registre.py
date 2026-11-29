@@ -70,3 +70,19 @@ def test_deux_agents_de_meme_nom_refuses(tmp_path):
 def test_dossier_sans_agent_refuse(tmp_path):
     with pytest.raises(ConfigInvalide):
         charger_registre(tmp_path)
+
+
+def test_les_champs_de_contexte_ont_les_valeurs_par_defaut_du_contexte(tmp_path):
+    (tmp_path / "essai.yaml").write_text(AGENT, encoding="utf-8")
+
+    agent = charger_registre(tmp_path)["essai"]
+
+    assert (agent.max_enveloppes_precedentes, agent.historique_messages) == (3, 0)
+
+
+@pytest.mark.parametrize("champ", ["max_enveloppes_precedentes", "historique_messages"])
+def test_un_champ_de_contexte_negatif_est_refuse(tmp_path, champ):
+    (tmp_path / "essai.yaml").write_text(f"{AGENT}{champ}: -1\n", encoding="utf-8")
+
+    with pytest.raises(ConfigInvalide, match=champ):
+        charger_registre(tmp_path)
