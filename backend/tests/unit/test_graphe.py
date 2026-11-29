@@ -59,11 +59,11 @@ def test_sortie_refusee_relancee(construire):
     assert [n for n, _ in faux.appels] == ["Decision", "Decision", "texte"]
 
 
-def test_historique_limite_aux_derniers_echanges():
+def test_historique_limite_aux_derniers_messages():
     messages = [HumanMessage("h1"), AIMessage("a1"), HumanMessage("h2"), AIMessage("a2"), HumanMessage("h3")]
 
-    assert historique(messages, 1) == "Analyste : h2\nAssistant : a2"
-    assert historique(messages, 6).startswith("Analyste : h1")
+    assert historique(messages, 2) == "Analyste : h2\nAssistant : a2"
+    assert historique(messages, 12).startswith("Analyste : h1")
     assert historique(messages, 0) == ""
 
 

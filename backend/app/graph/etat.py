@@ -1,5 +1,6 @@
 """État d'une conversation dans le graphe."""
 
+from operator import add
 from typing import Annotated, TypedDict
 
 from langchain_core.messages import AnyMessage
@@ -22,4 +23,6 @@ class Etat(TypedDict, total=False):
     cle_masquage: str  # clé de masquage de la conversation, créée à la première demande
     correspondance: Annotated[dict[str, str], reunir]  # marqueur → vraie valeur, jamais envoyée au LLM
     decision: dict
-    enveloppes: Annotated[list[dict], cumuler]
+    enveloppes: Annotated[list[dict], cumuler]  # celles de la demande courante
+    # Toutes les analyses conclues, avec leurs données en clair : jamais vidée (ARCHITECTURE.md §15).
+    analyses: Annotated[list[dict], add]

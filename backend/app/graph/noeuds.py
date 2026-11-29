@@ -33,7 +33,7 @@ def creer_routeur(llm: BaseChatModel, prompts: Prompts, registre: dict[str, Defi
 
     def routeur(etat: Etat) -> dict:
         cle = etat.get("cle_masquage") or secrets.token_hex(16)
-        blocs = {"historique": historique(etat["messages"], echanges), "demande_analyste": demande_courante(etat)}
+        blocs = {"historique": historique(etat["messages"], 2 * echanges), "demande_analyste": demande_courante(etat)}
         decision, table = appeler(chaine, systeme, blocs, {**etat, "cle_masquage": cle})
         return {"cle_masquage": cle, "correspondance": table, "decision": decision.model_dump(), "enveloppes": None}
 
@@ -59,7 +59,7 @@ def creer_reponse_directe(llm: BaseChatModel, prompts: Prompts, echanges: int, a
 
     def reponse_directe(etat: Etat) -> dict:
         blocs = {"type_demande": etat["decision"]["type_demande"],
-                 "historique": historique(etat["messages"], echanges),
+                 "historique": historique(etat["messages"], 2 * echanges),
                  "demande_analyste": demande_courante(etat)}
         return _repondre(appeler, llm, systeme, blocs, etat)
 

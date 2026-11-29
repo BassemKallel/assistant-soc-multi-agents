@@ -184,14 +184,14 @@ def masquer(texte: str, cle: str, regles: Regles, connues: dict[str, str] | None
     return "".join(morceaux) + texte[position:], {**memorises, **table}
 
 
-def _parcourir(valeur, transformer: Callable[[str], str]):
+def parcourir(valeur, transformer: Callable[[str], str]):
     """Applique `transformer` à chaque texte d'une structure de listes et de dictionnaires."""
     if isinstance(valeur, str):
         return transformer(valeur)
     if isinstance(valeur, list):
-        return [_parcourir(v, transformer) for v in valeur]
+        return [parcourir(v, transformer) for v in valeur]
     if isinstance(valeur, dict):
-        return {nom: _parcourir(v, transformer) for nom, v in valeur.items()}
+        return {nom: parcourir(v, transformer) for nom, v in valeur.items()}
     return valeur
 
 
@@ -207,7 +207,7 @@ def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] 
         apprises.update(masquer(texte, cle, regles, connues)[1])
         return texte
 
-    _parcourir(valeur, apprendre)
+    parcourir(valeur, apprendre)
     toutes = {**(connues or {}), **apprises}
     table: dict[str, str] = {}
 
@@ -216,9 +216,9 @@ def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] 
         table.update(utilisee)
         return masque
 
-    return _parcourir(valeur, remplacer), table
+    return parcourir(valeur, remplacer), table
 
 
 def restaurer(valeur, table: dict[str, str]):
     """Remet les vraies valeurs dans un texte, une liste ou un dictionnaire."""
-    return _parcourir(valeur, lambda texte: _MARQUEUR.sub(lambda t: table.get(f"<{t.group(1)}>", t.group()), texte))
+    return parcourir(valeur, lambda texte: _MARQUEUR.sub(lambda t: table.get(f"<{t.group(1)}>", t.group()), texte))

@@ -24,6 +24,8 @@ class DefinitionAgent(ModeleStrict):
     prompt: str = Field(min_length=1)
     infos_indispensables: list[str] = Field(min_length=1)
     max_clarifications: int = Field(default=1, ge=0)
+    max_enveloppes_precedentes: int = Field(default=3, ge=0)  # analyses précédentes rendues à l'agent
+    historique_messages: int = Field(default=0, ge=0)  # derniers messages de la conversation
     mitre_autorises: list[TechniqueMitre] = Field(min_length=1)
     cwe_autorises: list[FaiblesseCWE]
     modele: str | None = None  # shortcut: vaut pour un seul fournisseur, à indexer par fournisseur si un agent s'en sert

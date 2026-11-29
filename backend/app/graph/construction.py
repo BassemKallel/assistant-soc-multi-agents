@@ -11,7 +11,7 @@ from langgraph.types import Send
 from app.agents.registre import DefinitionAgent
 from app.core.config import Config
 from app.graph import noeuds
-from app.graph.agent import EntreeAgent, creer_graphe_agent
+from app.graph.agent import creer_graphe_agent, entree_agent
 from app.graph.appel import appeler
 from app.graph.etat import Etat
 from app.graph.prompts import Prompts
@@ -42,10 +42,7 @@ def construire_graphe(config: Config, registre: dict[str, DefinitionAgent], prom
         taches = etat["decision"]["taches"]
         if not taches:
             return "reponse_directe"
-        demande = noeuds.demande_courante(etat)
-        cle, table = etat["cle_masquage"], etat.get("correspondance", {})
-        return [Send(f"agent_{t['agent']}", EntreeAgent(tache=t["tache"], demande=demande, cle_masquage=cle, correspondance=table))
-                for t in taches]
+        return [Send(f"agent_{t['agent']}", entree_agent(registre[t["agent"]], t["tache"], etat)) for t in taches]
 
     graphe.add_edge(START, "routeur")
     graphe.add_conditional_edges("routeur", aiguiller, ["reponse_directe", *(f"agent_{n}" for n in registre)])

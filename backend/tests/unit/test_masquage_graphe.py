@@ -152,3 +152,15 @@ def test_la_reponse_directe_est_restauree(construire):
     etat = envoyer(construire(FauxLLM([SALUTATION], echo=True)), "IP 203.0.113.45")
 
     assert "203.0.113.45" in etat["messages"][-1].content
+
+
+def test_aucune_valeur_brute_ne_repart_avec_les_analyses_precedentes(construire):
+    faux = faux_en_pause([ANALYSE, ANALYSE])
+    graphe = construire(faux)
+
+    derouler(graphe)
+    envoyer(graphe, "Et maintenant ?")
+
+    envois = envoyes_au_llm(faux)
+    assert any("<analyses_precedentes>" in e for e in envois)
+    assert [brut for brut in BRUTS if any(brut in e for e in envois)] == []

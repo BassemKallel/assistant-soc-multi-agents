@@ -18,6 +18,8 @@ prompt: |
 infos_indispensables:
   - Le contenu du message suspect (corps, expéditeur ou lien).
 max_clarifications: 1
+max_enveloppes_precedentes: 3
+historique_messages: 0
 # Vérifiées sur attack.mitre.org le 26/11/2026.
 mitre_autorises:
   - {id: T1566, nom: "Phishing"}
