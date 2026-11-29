@@ -41,12 +41,12 @@ def construire(charger_config):
 
 
 @pytest.fixture
-def registre_avec_quota(charger_config):
-    """Le vrai registre, avec un autre `max_clarifications` pour un agent."""
+def registre_avec(charger_config):
+    """Le vrai registre, avec d'autres valeurs pour des champs d'un agent."""
 
-    def avec(agent, quota):
+    def avec(agent, **champs):
         registre = charger_registre(charger_config().dossier_agents)
-        registre[agent] = registre[agent].model_copy(update={"max_clarifications": quota})
+        registre[agent] = registre[agent].model_copy(update=champs)
         return registre
 
     return avec
