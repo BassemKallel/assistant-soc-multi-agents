@@ -19,6 +19,7 @@ class Prompts(ModeleStrict):
     consignes_agents: str
     consigne_dernier_tour: str  # ajoutée aux consignes quand l'agent ne peut plus rien demander
     synthese: str
+    synthese_incomplete: str  # ajoutée à la synthèse si une analyse est incomplète
     reponse_directe: str
     information_non_fournie: str
     avertissement_incomplet: str  # champs {agent} et {infos}

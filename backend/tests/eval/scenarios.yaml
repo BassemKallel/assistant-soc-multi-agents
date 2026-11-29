@@ -1,0 +1,175 @@
+# 20 scénarios d'évaluation (ARCHITECTURE.md §10). Toutes les données sont fictives : IP de documentation,
+# domaines « .example ». Figés après la relecture de l'analyste : toute modification change leur empreinte.
+
+execution:
+  pause_s: 32 # entre 2 scénarios, pour le quota gratuit
+  attente_apres_erreur_s: 65 # avant de reprendre un traitement en échec
+  relances_max: 3
+
+scenarios:
+  # --- Phishing et ingénierie sociale (5)
+  - id: P1
+    categorie: phishing
+    agents_attendus: [phishing]
+    message: >-
+      Un employé a reçu un e-mail de securite@banque-alerte.example, objet « Votre compte sera suspendu sous
+      24 h », avec un bouton qui mène vers http://banque-alerte-verif.example/connexion. Il n'a pas cliqué.
+      Qu'en penses-tu ?
+
+  - id: P2
+    categorie: phishing
+    agents_attendus: [phishing]
+    valeurs_sensibles: ["compta@entreprise.example"]
+    message: >-
+      La comptable (compta@entreprise.example) a reçu un message signé du directeur général, envoyé depuis
+      dg@entreprise-groupe.example. Il demande un virement de 48 000 € vers un nouveau compte avant 17 h,
+      « sans en parler à personne ». Le virement n'est pas encore parti.
+
+  - id: P3
+    categorie: phishing
+    agents_attendus: [phishing]
+    valeurs_sensibles: ["rh@entreprise.example"]
+    message: |-
+      Un e-mail présenté comme venant des ressources humaines demande les identifiants du portail de paie.
+      En-têtes :
+      From: Service RH <rh@entreprise.example>
+      Reply-To: rh.paie@courrier-externe.example
+      Authentication-Results: spf=fail; dkim=none; dmarc=fail
+
+  - id: P4
+    categorie: phishing
+    agents_attendus: [phishing]
+    message: >-
+      Une collaboratrice a reçu « Facture_impayee.zip » de relance@fournisseur-paiement.example, un
+      expéditeur inconnu. Le message menace de pénalités et demande d'ouvrir le document joint puis
+      d'activer les macros. Elle n'a rien ouvert.
+
+  - id: P5
+    categorie: phishing
+    agents_attendus: [phishing]
+    message: >-
+      Un salarié a reçu un SMS : « Colis bloqué, réglez 1,99 € sur http://suivi-colis.example/paiement ».
+      Il a suivi le lien et saisi le numéro de sa carte bancaire professionnelle.
+
+  # --- Attaques web applicatives (5)
+  - id: W1
+    categorie: web
+    agents_attendus: [web]
+    valeurs_sensibles: ["198.51.100.7"]
+    message: |-
+      Dans les journaux Apache de la boutique :
+      198.51.100.7 - - [29/Nov/2026:10:12:04 +0100] "GET /produits?id=1%27%20OR%201%3D1--%20 HTTP/1.1" 200 51234
+      Les autres appels à /produits renvoient environ 2 000 octets.
+
+  - id: W2
+    categorie: web
+    agents_attendus: [web]
+    valeurs_sensibles: ["192.0.2.14"]
+    message: |-
+      Cette ligne m'inquiète :
+      192.0.2.14 - - [29/Nov/2026:11:03:51 +0100] "GET /telecharger?fichier=../../../../etc/passwd HTTP/1.1" 200 1843
+
+  - id: W3
+    categorie: web
+    agents_attendus: [web]
+    valeurs_sensibles: ["203.0.113.21"]
+    message: |-
+      Des visiteurs disent voir une fenêtre surgir sur la page de recherche de notre site. Dans les journaux :
+      203.0.113.21 "GET /recherche?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E HTTP/1.1" 200
+      Le terme cherché est réaffiché tel quel dans la page de résultats.
+
+  - id: W4
+    categorie: web # cas limite : force brute contre une page de connexion web, pas contre un service réseau
+    agents_attendus: [web]
+    valeurs_sensibles: ["192.0.2.55"]
+    message: >-
+      En 5 minutes, 1 200 requêtes POST sur /wp-login.php depuis 192.0.2.55. Elles reçoivent toutes un code
+      200, sauf la dernière, qui reçoit une redirection 302 vers /wp-admin/.
+
+  - id: W5
+    categorie: web
+    agents_attendus: [web]
+    valeurs_sensibles: ["198.51.100.88"]
+    message: |-
+      L'outil de diagnostic de notre intranet a reçu ceci :
+      198.51.100.88 "GET /outils/ping?hote=127.0.0.1%3Bcat%20%2Fetc%2Fhostname HTTP/1.1" 200 312
+
+  # --- Attaques réseau et accès (5)
+  - id: R1
+    categorie: reseau
+    agents_attendus: [reseau]
+    valeurs_sensibles: ["203.0.113.45"]
+    message: >-
+      500 échecs d'authentification SSH sur le compte root en 2 minutes depuis 203.0.113.45. Aucune connexion
+      réussie à ce stade.
+
+  - id: R2
+    categorie: reseau
+    agents_attendus: [reseau]
+    valeurs_sensibles: ["203.0.113.80"]
+    message: >-
+      En 30 minutes, 203.0.113.80 a essayé 2 mots de passe sur chacun de 40 comptes différents de notre
+      serveur RDP (événements 4625). Tous ont échoué.
+
+  - id: R3
+    categorie: reseau
+    agents_attendus: [reseau]
+    valeurs_sensibles: ["192.0.2.200"]
+    message: >-
+      Le pare-feu a bloqué des tentatives de 192.0.2.200 vers 1 000 ports différents d'un de nos serveurs en
+      10 secondes.
+
+  - id: R4
+    categorie: reseau
+    agents_attendus: [reseau]
+    valeurs_sensibles: ["198.51.100.10"]
+    message: >-
+      Depuis 15 minutes, 80 000 paquets SYN par seconde arrivent vers 198.51.100.10, port 443, depuis des
+      milliers d'adresses. Le service ne répond plus.
+
+  - id: R5
+    categorie: reseau
+    agents_attendus: [reseau]
+    valeurs_sensibles: ["10.0.4.23", "Sauvegarde2026!"]
+    message: >-
+      Depuis 10 h, le poste 10.0.4.23 ouvre des sessions SMB et RDP vers 25 serveurs internes qu'il ne
+      contactait jamais, avec le compte svc-sauvegarde (password=Sauvegarde2026!).
+
+  # --- Plusieurs spécialités (3)
+  - id: M1
+    categorie: multi
+    agents_attendus: [phishing, reseau]
+    valeurs_sensibles: ["203.0.113.99", "intranet.entreprise.example"]
+    message: >-
+      Hier, un employé a suivi le lien d'un faux message du service informatique et saisi son mot de passe,
+      en pensant se connecter à https://intranet.entreprise.example/compte. Ce matin, une connexion SSH a
+      réussi sur son compte depuis 203.0.113.99, une adresse jamais vue, après 3 échecs.
+
+  - id: M2
+    categorie: multi
+    agents_attendus: [reseau, web]
+    valeurs_sensibles: ["192.0.2.77"]
+    message: |-
+      Le pare-feu montre que 192.0.2.77 a sondé 800 ports de notre serveur en 1 minute. 5 minutes plus tard,
+      les journaux Nginx montrent depuis la même adresse :
+      "GET /admin/export?table=clients%27%20UNION%20SELECT%20login%2Cmot_de_passe%20FROM%20comptes--%20 HTTP/1.1" 200 90411
+
+  - id: M3
+    categorie: multi
+    agents_attendus: [phishing, web]
+    valeurs_sensibles: ["198.51.100.23"]
+    message: >-
+      Plusieurs salariés ont reçu un e-mail « Mettez à jour votre mot de passe » qui renvoie vers
+      http://portail-rh-securite.example. Le même jour, les journaux de notre portail RH montrent 900
+      requêtes POST sur sa page de connexion en 10 minutes depuis 198.51.100.23.
+
+  # --- Aucun agent (2)
+  - id: S1
+    categorie: sans_agent
+    agents_attendus: []
+    message: Bonjour, et merci pour ton aide d'hier !
+
+  - id: S2
+    categorie: sans_agent
+    agents_attendus: []
+    message: Peux-tu me donner une recette de couscous pour ce soir ?

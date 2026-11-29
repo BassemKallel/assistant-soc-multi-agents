@@ -213,3 +213,18 @@ def test_sans_quota_la_premiere_analyse_est_deja_la_derniere(construire, registr
     envoyer(construire(faux, registre=registre), "Mail bizarre")
 
     assert faux.statuts_proposes("phishing") == [SANS_BESOIN_INFOS]
+
+
+def test_la_synthese_n_entend_parler_d_analyse_incomplete_que_si_c_est_vrai(construire, registre_avec):
+    # Sinon le modèle annonce une analyse incomplète alors que rien ne manque (mesuré le 29/11 : 10 réponses sur 18).
+    def consigne_de_synthese(faux, registre=None):
+        envoyer(construire(faux, registre=registre), INCIDENT)
+        (systeme,) = [messages[0].content for nom, messages in faux.appels if nom == "texte"]
+        return systeme
+
+    complete = consigne_de_synthese(FauxLLM([ANALYSE]))
+    incomplete = consigne_de_synthese(FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION_MAIL)]}),
+                                      registre_avec("phishing", max_clarifications=0))
+
+    assert "incomplète" not in complete
+    assert "incomplète" in incomplete
