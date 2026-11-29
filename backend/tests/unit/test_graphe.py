@@ -1,5 +1,9 @@
 """Graphe de bout en bout avec un faux LLM : aucun appel réseau."""
 
+import json
+
+import pytest
+from langchain_core.exceptions import ModelRateLimitError
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
@@ -76,3 +80,35 @@ def test_la_memoire_se_relit_en_mode_strict(construire, caplog):
     list(memoire.list(config_de()))
 
     assert "Blocked deserialization" not in caplog.text
+
+
+def quota_epuise(_=None):
+    raise ModelRateLimitError("429")
+
+
+@pytest.mark.parametrize("faux, appel", [
+    (lambda: FauxLLM([quota_epuise, SALUTATION]), "Decision"),
+    (lambda: FauxLLM([ANALYSE], {"phishing": [quota_epuise]}), "Enveloppe"),
+])
+def test_une_erreur_du_fournisseur_n_est_tentee_qu_une_fois_par_le_graphe(construire, faux, appel):
+    # Les nouvelles tentatives appartiennent au client du fournisseur : en ajouter multiplierait les 429.
+    faux = faux()
+    graphe = construire(faux)
+
+    with pytest.raises(ModelRateLimitError):
+        envoyer(graphe, "Mail bizarre")
+
+    noms = [nom for nom, _ in faux.appels]
+    assert (noms.count(appel) if appel == "Decision" else len(faux.appels_d_analyse("phishing"))) == 1
+
+
+def test_une_reponse_illisible_du_fournisseur_n_est_pas_traitee_comme_une_sortie_refusee(construire):
+    def illisible(_):
+        raise json.JSONDecodeError("réponse illisible", "<html>", 0)
+
+    faux = FauxLLM([ANALYSE], {"phishing": [illisible]})
+
+    with pytest.raises(json.JSONDecodeError):
+        envoyer(construire(faux), "Mail bizarre")
+
+    assert len(faux.appels_d_analyse("phishing")) == 1
