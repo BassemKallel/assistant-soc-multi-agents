@@ -18,11 +18,18 @@ export interface Enveloppe extends Conclusion {
   infos_manquantes: string[]
 }
 
+export interface ResultatOutil {
+  outil: string
+  statut: 'ok' | 'rien_trouve' | 'format_non_reconnu'
+  donnees: { adresses?: { adresse: string; categorie: string }[]; adresses_non_listees?: number }
+}
+
 export interface Analyse {
   agent: string
   tache: string
   demande: string
   precisions: { question: string; reponse: string | null }[]
+  outils?: ResultatOutil[] // absent des conversations antérieures aux outils
   enveloppe: Enveloppe
 }
 
