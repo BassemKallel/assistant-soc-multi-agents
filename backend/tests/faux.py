@@ -79,6 +79,14 @@ class FauxLLM:
         return [statuts for agent, _, statuts in self.analyses if agent == nom]
 
 
+ADRESSE_D_EXEMPLE = "réservée aux exemples, hors des réseaux privés"  # catégorie rendue par classifier_ip
+
+
+def outil_qui_plante(texte, parametres):
+    """Un outil en panne dont l'erreur cite le texte reçu, comme une vraie exception pourrait le faire."""
+    raise RuntimeError(f"texte reçu : {texte}")
+
+
 def config_de(conversation="c1"):
     return {"configurable": {"thread_id": conversation}}
 

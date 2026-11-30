@@ -2,6 +2,7 @@ import logging
 
 from app.core.config import ConfigOutils
 from app.tools import OUTILS, executer
+from tests.faux import outil_qui_plante
 
 PARAMETRES = ConfigOutils(entrees_max=50)
 
@@ -12,10 +13,7 @@ def test_les_outils_demandes_s_executent_dans_l_ordre_et_aucun_autre():
 
 
 def test_un_outil_qui_plante_ne_remonte_pas_et_le_journal_ne_cite_aucune_donnee(monkeypatch, caplog):
-    def casse(texte, parametres):
-        raise RuntimeError(f"texte reçu : {texte}")
-
-    monkeypatch.setitem(OUTILS, "casse", casse)
+    monkeypatch.setitem(OUTILS, "casse", outil_qui_plante)
 
     with caplog.at_level(logging.ERROR, logger="assistant_soc"):
         resultats = executer(["casse", "classifier_ip"], "secret-de-test 10.0.0.1", PARAMETRES)

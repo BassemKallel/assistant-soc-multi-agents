@@ -2,8 +2,7 @@ import pytest
 
 from app.core.config import ConfigOutils
 from app.tools.classifier_ip import classifier_ip
-
-EXEMPLE = "réservée aux exemples, hors des réseaux privés"
+from tests.faux import ADRESSE_D_EXEMPLE as EXEMPLE
 
 
 def classer(texte, entrees_max=50):
@@ -53,6 +52,29 @@ def test_le_texte_exact_est_garde_sans_doublon_dans_l_ordre_du_message():
     resultat = classer("8.8.8.8 puis 2001:DB8::AB, encore 8.8.8.8 et 2001:DB8::AB")
 
     assert [a["adresse"] for a in resultat.donnees["adresses"]] == ["8.8.8.8", "2001:DB8::AB"]
+
+
+@pytest.mark.parametrize("texte", [
+    '"Mozilla/5.0 (Windows NT 10.0) Chrome/120.0.0.0 Safari/537.36"',  # versions du navigateur
+    "OID 1.3.6.1.4.1.311",
+    "appel Db::add() dans la trace PHP",
+])
+def test_ce_qui_ressemble_seulement_a_une_adresse_n_est_pas_classe(texte):
+    assert classer(texte).statut == "rien_trouve"
+
+
+@pytest.mark.parametrize("texte", [
+    "http://203.0.113.5/x", "GET /ban/203.0.113.5 HTTP/1.1", "src:203.0.113.5", "Vu depuis 203.0.113.5.",
+    "203.0.113.5:443", "https://portail.example/H/203.0.113.5",
+])
+def test_une_vraie_adresse_reste_classee_quel_que_soit_ce_qui_l_entoure(texte):
+    assert [a["adresse"] for a in classer(texte).donnees["adresses"]] == ["203.0.113.5"]
+
+
+def test_une_adresse_ipv4_ecrite_en_hexadecimal_dans_une_ipv6_est_classee_par_elle():
+    resultat = classer("depuis ::ffff:7f00:1")
+
+    assert resultat.donnees["adresses"] == [{"adresse": "::ffff:7f00:1", "categorie": "bouclage (la machine elle-même)"}]
 
 
 def test_sans_adresse_l_outil_n_a_rien_trouve():

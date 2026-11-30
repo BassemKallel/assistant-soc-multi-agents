@@ -8,12 +8,10 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from app.tools import OUTILS
-from tests.faux import ANALYSE, FauxLLM, besoin, config_de, envoyer
+from tests.faux import ADRESSE_D_EXEMPLE as EXEMPLE
+from tests.faux import ANALYSE, FauxLLM, besoin, config_de, envoyer, outil_qui_plante
 
 DEMANDE = "Le poste 10.0.4.23 a été contacté par 2001:DB8::AB, puis par 203.0.113.45."
-EXEMPLE = "réservée aux exemples, hors des réseaux privés"
-
-
 def bloc(contenu, nom):
     trouve = re.search(rf"<{nom}>\n(.*?)\n</{nom}>", contenu, re.S)
     return trouve and trouve.group(1)
@@ -65,6 +63,26 @@ def test_une_ip_ne_sort_jamais_en_clair_par_le_resultat_de_l_outil(construire, d
     assert "198.51.100.7" not in resultat and "<IP_" in resultat
 
 
+@pytest.mark.parametrize(("demande", "secret"), [
+    # Un mot de passe égal à un mot écrit par l'outil ne doit ni abîmer le résultat ni se laisser deviner.
+    ("Connexion de 8.8.8.8 avec password=publique", "publique"),
+    ("Connexion de 203.0.113.5 avec secret=exemples", "exemples"),
+    ("Connexion de 8.8.8.8 avec token=classifier_ip", "classifier_ip"),
+])
+def test_un_secret_egal_a_un_mot_de_l_outil_ne_modifie_pas_son_resultat(construire, demande, secret):
+    faux = FauxLLM([ANALYSE])
+
+    envoyer(construire(faux), demande)
+
+    (contenu,) = faux.appels_d_analyse("reseau")
+    assert secret not in bloc(contenu, "demande_analyste")
+    (resultat,) = json.loads(bloc(contenu, "resultats_outils"))
+    assert (resultat["outil"], resultat["statut"]) == ("classifier_ip", "ok")
+    ((adresse, categorie),) = [(a["adresse"], a["categorie"]) for a in resultat["donnees"]["adresses"]]
+    assert re.fullmatch(r"<IP_[0-9a-f]{6}>", adresse)
+    assert categorie in ("publique", EXEMPLE)
+
+
 def test_l_analyse_gardee_montre_les_vraies_adresses_a_l_analyste(construire):
     etat = envoyer(construire(FauxLLM([ANALYSE])), DEMANDE)
 
@@ -112,10 +130,7 @@ def test_un_agent_sans_outil_ne_recoit_aucun_bloc(construire, registre_avec):
 
 
 def test_un_outil_qui_plante_n_arrete_pas_l_analyse(construire, monkeypatch):
-    def casse(texte, parametres):
-        raise RuntimeError("panne")
-
-    monkeypatch.setitem(OUTILS, "classifier_ip", casse)
+    monkeypatch.setitem(OUTILS, "classifier_ip", outil_qui_plante)
 
     etat = envoyer(construire(FauxLLM([ANALYSE])), DEMANDE)
 

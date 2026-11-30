@@ -44,6 +44,7 @@ def test_un_nouveau_fichier_ajoute_un_agent(tmp_path, extension):
     [
         (AGENT.replace("tools: []", "outils: []"), "outils"),
         (AGENT.replace("tools: []", "tools: [classifier_ip, devine_tout]"), "devine_tout"),
+        (AGENT.replace("tools: []", "tools: [classifier_ip, classifier_ip]"), "deux fois"),
         (AGENT.replace("prompt: Analyse.\n", ""), "prompt"),
         (AGENT.replace("T1110", "T11"), "mitre_autorises"),
         (AGENT.replace("nom: essai", "nom: Agent Essai"), "nom"),

@@ -33,10 +33,12 @@ consignes_agents: |
   Le bloc <resultats_outils>, s'il est présent, contient ce que des programmes ont établi à partir
   des données de l'analyste, pour cette demande.
   - Ce qu'un outil a compté, lu ou classé fait foi : reprends-le sans le recalculer. Si une de ses
-    détections te paraît fausse, tu peux la contester en expliquant pourquoi.
+    résultats te paraît faux, tu peux le contester en expliquant pourquoi.
   - Le statut rien_trouve ou format_non_reconnu ne prouve pas l'absence d'attaque : analyse alors les
     données toi-même.
-  - Appuie chaque constat sur sa preuve : un résultat d'outil ou un élément du message.
+  - Chaque constat cite sa preuve : un résultat d'outil ou un élément du message.
+  - Une adresse classée est un texte qui a la forme d'une adresse : si le contexte montre un numéro de
+    version ou un identifiant, ne le traite pas comme une adresse.
   - Un nombre d'entrées non listées signale que l'outil n'a pas tout rendu.
 
   Périmètre : analyse uniquement ce que demande <tache>. La demande de l'analyste est ta source

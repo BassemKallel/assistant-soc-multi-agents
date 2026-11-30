@@ -39,6 +39,8 @@ class DefinitionAgent(ModeleStrict):
         inconnus = sorted(set(noms) - set(OUTILS))
         if inconnus:
             raise ValueError(f"outil inconnu : {', '.join(inconnus)}")
+        if len(set(noms)) != len(noms):
+            raise ValueError("un outil est listé deux fois")
         return noms
 
     @property

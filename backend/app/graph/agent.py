@@ -71,7 +71,7 @@ def pre_analyser(agent: DefinitionAgent, etat: EtatAgent, parametres: ConfigOuti
 
 
 def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int,
-                       outils: ConfigOutils, appeler: Callable):
+                       parametres_outils: ConfigOutils, appeler: Callable):
     texte_systeme = consignes(agent, prompts)
 
     def preparer(systeme: str, schema: type[EnveloppeAgent]):
@@ -91,7 +91,7 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
         blocs["demande_analyste"] = etat["demande"]
         if etat.get("precisions"):
             blocs["precisions_analyste"] = lister_precisions(etat["precisions"], prompts.information_non_fournie)
-        resultats = pre_analyser(agent, etat, outils)
+        resultats = pre_analyser(agent, etat, parametres_outils)
         if resultats:
             blocs["resultats_outils"] = resultats  # en structure : appeler() la masque comme le reste
         dernier_tour = etat.get("clarifications_posees", 0) >= agent.max_clarifications

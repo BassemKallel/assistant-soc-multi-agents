@@ -185,22 +185,27 @@ def masquer(texte: str, cle: str, regles: Regles, connues: dict[str, str] | None
     return "".join(morceaux) + texte[position:], {**memorises, **table}
 
 
-def parcourir(valeur, transformer: Callable[[str], str]):
-    """Applique `transformer` à chaque texte d'une structure de listes et de dictionnaires."""
+def parcourir(valeur, transformer: Callable[[str], str], intacts: frozenset[str] = frozenset()):
+    """Applique `transformer` à chaque texte d'une structure de listes et de dictionnaires.
+
+    Ce qui est rangé sous une clé de `intacts` reste tel quel.
+    """
     if isinstance(valeur, str):
         return transformer(valeur)
     if isinstance(valeur, list):
-        return [parcourir(v, transformer) for v in valeur]
+        return [parcourir(v, transformer, intacts) for v in valeur]
     if isinstance(valeur, dict):
-        return {nom: parcourir(v, transformer) for nom, v in valeur.items()}
+        return {nom: v if nom in intacts else parcourir(v, transformer, intacts) for nom, v in valeur.items()}
     return valeur
 
 
-def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] | None = None):
+def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] | None = None,
+                      intacts: frozenset[str] = frozenset()):
     """Masque chaque texte AVANT toute sérialisation : en JSON, un saut de ligne cacherait une valeur.
 
     Un premier passage apprend les valeurs : une valeur apprise loin dans la structure est aussi
-    masquée là où elle apparaît plus tôt sans son contexte.
+    masquée là où elle apparaît plus tôt sans son contexte. `intacts` : les clés dont la valeur est
+    écrite par le code, jamais par l'analyste.
     """
     apprises: dict[str, str] = {}
 
@@ -208,7 +213,7 @@ def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] 
         apprises.update(masquer(texte, cle, regles, connues)[1])
         return texte
 
-    parcourir(valeur, apprendre)
+    parcourir(valeur, apprendre, intacts)
     toutes = {**(connues or {}), **apprises}
     table: dict[str, str] = {}
 
@@ -217,7 +222,7 @@ def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] 
         table.update(utilisee)
         return masque
 
-    return parcourir(valeur, remplacer), table
+    return parcourir(valeur, remplacer, intacts), table
 
 
 def restaurer(valeur, table: dict[str, str]):
