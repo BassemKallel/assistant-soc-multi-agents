@@ -43,4 +43,4 @@ cwe_autorises:
   - {id: CWE-307, nom: "Improper Restriction of Excessive Authentication Attempts"}
   - {id: CWE-521, nom: "Weak Password Requirements"}
   - {id: CWE-400, nom: "Uncontrolled Resource Consumption"}
-tools: []
+tools: [classifier_ip]

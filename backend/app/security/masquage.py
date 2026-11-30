@@ -111,7 +111,8 @@ def _candidats_ip(texte: str) -> Iterator[tuple[int, int]]:
     yield from (t.span() for t in _IPV4.finditer(texte))
 
 
-def _ips(texte: str) -> Iterator[tuple[int, int]]:
+def adresses_ip(texte: str) -> Iterator[tuple[int, int]]:
+    """Les positions des adresses IP du texte : la même détection pour le masquage et pour les outils."""
     for debut, fin in _candidats_ip(texte):
         valeur = texte[debut:fin]
         if not any(c.isalnum() for c in valeur):  # « :: » seul
@@ -163,7 +164,7 @@ def masquer(texte: str, cle: str, regles: Regles, connues: dict[str, str] | None
         ("URL", _urls_internes(texte, regles), chemins),
         ("SECRET", _reunir_les_chevauchements(secrets), []),  # masqués partout, chemins compris
         ("EMAIL", _emails_internes(texte, regles), chemins),
-        ("IP", _ips(texte), chemins),
+        ("IP", adresses_ip(texte), chemins),
     ):
         prendre(zones, protegees, lambda d, f: _marqueur(type_, texte[d:f], cle))
     deja_prises = Counter(texte[d:f] for d, f, _ in pris)

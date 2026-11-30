@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.core.fichiers import ConfigInvalide, ModeleStrict, lire_yaml
+from app.tools import OUTILS
 
 
 class TechniqueMitre(ModeleStrict):
@@ -31,6 +32,14 @@ class DefinitionAgent(ModeleStrict):
     modele: str | None = None  # shortcut: vaut pour un seul fournisseur, à indexer par fournisseur si un agent s'en sert
     temperature: float | None = Field(default=None, ge=0, le=2)
     tools: list[str]
+
+    @field_validator("tools")
+    @classmethod
+    def _outils_connus(cls, noms: list[str]) -> list[str]:
+        inconnus = sorted(set(noms) - set(OUTILS))
+        if inconnus:
+            raise ValueError(f"outil inconnu : {', '.join(inconnus)}")
+        return noms
 
     @property
     def identifiants_autorises(self) -> frozenset[str]:

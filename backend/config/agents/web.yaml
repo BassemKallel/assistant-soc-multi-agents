@@ -49,4 +49,4 @@ cwe_autorises:
   - {id: CWE-639, nom: "Authorization Bypass Through User-Controlled Key"}
   - {id: CWE-287, nom: "Improper Authentication"}
   - {id: CWE-307, nom: "Improper Restriction of Excessive Authentication Attempts"}
-tools: []
+tools: [classifier_ip]
