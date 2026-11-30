@@ -3,7 +3,7 @@
 - Scénarios mesurés : 20 sur 20
 - **Routage correct : 20 / 20** (liste exacte des agents)
 - Types de demande : analyse 18, hors_sujet 1, salutation 1
-- Appels au fournisseur observés : 62 (sans les nouvelles tentatives internes), abandons compris
+- Appels au fournisseur observés : 61 (sans les nouvelles tentatives internes), abandons compris
 - Occurrences (valeur × envoi) de valeurs sensibles en clair : 0, parmi les seules valeurs listées par scénario
 - Reprises après une erreur : 0
 
@@ -17,7 +17,7 @@
 
 Aucune erreur de routage.
 
-- Scénarios avec au moins une clarification : 1
+- Scénarios avec au moins une clarification : 0
 - « [référence retirée] » : 0 occurrences (réponses et enveloppes réunies)
 - Marqueurs non restaurés dans les réponses : 0 (aucun)
 
@@ -29,39 +29,39 @@ Aucune erreur de routage.
     "agent": "phishing",
     "statut": "termine",
     "constats": [
-      "L'e-mail provient de l'adresse securite@banque-alerte.example et utilise un ton d'urgence avec l'objet « Votre compte sera suspendu sous 24 h » pour pousser l'utilisateur à agir rapidement.",
-      "Le message intègre un lien menant vers http://banque-alerte-verif.example/connexion, qui imite un domaine bancaire légitime pour collecter des identifiants (hypothèse de phishing par lien).",
-      "L'employé n'a pas cliqué sur le lien, ce qui indique que l'attaque n'a pas abouti à une interaction utilisateur."
+      "L'expéditeur utilise l'adresse securite@banque-alerte.example avec un domaine qui imite une entité bancaire.",
+      "Le message emploie un ton menaçant et urgent via l'objet « Votre compte sera suspendu sous 24 h » pour pousser à l'action rapide.",
+      "Le message contient un lien vers http://banque-alerte-verif.example/connexion qui pointe vers un domaine tiers suspect.",
+      "L'employé n'a pas cliqué sur le lien, ce qui indique que l'attaque par hameçon n'a pas abouti à une interaction utilisateur."
     ],
     "gravite": "moyenne",
-    "confiance": 0.85,
+    "confiance": 0.9,
     "recommandations": [
-      "Sensibiliser l'employé à ne pas cliquer sur les liens de ce type et à signaler les e-mails suspects.",
-      "Bloquer le domaine frauduleux ou l'URL http://banque-alerte-verif.example/connexion sur la passerelle de messagerie et le pare-feu proxy.",
-      "Vérifier les journaux de messagerie pour identifier d'autres destinataires de cet e-mail dans l'organisation."
+      "Sensibiliser l'employé à la vigilance face aux e-mails urgents et aux usurpations de domaines.",
+      "Bloquer le domaine et l'adresse de l'expéditeur sur la passerelle de messagerie.",
+      "Vérifier si d'autres collaborateurs ont reçu ce même e-mail afin de s'assurer de sa portée."
     ],
     "references": [
       "T1566",
-      "T1566.002"
+      "T1566.002",
+      "T1684.001"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-**Conclusion :** Tentative de phishing par e-mail avec un sentiment d'urgence et un lien usurpant une identité bancaire vers http://banque-alerte-verif.example/connexion (gravité : moyenne, sous réserve de la portée de la campagne). L'attaque n'a pas abouti car l'employé n'a pas cliqué.
+Tentative d'hameçon (phishing) probable par e-mail usurpant une banque, sans interaction de l'utilisateur (gravité moyenne).
 
-### Constats (par agent)
-* **Agent Phishing** (gravité : moyenne, confiance : 0,85) :
-  * L'e-mail provient de securite@banque-alerte.example avec l'objet « Votre compte sera suspendu sous 24 h ».
-  * Le message intègre un lien menant vers http://banque-alerte-verif.example/connexion (hypothèse de phishing par lien visant à collecter des identifiants).
-  * L'employé n'a pas cliqué sur le lien.
-  * Références MITRE ATT&CK : T1566, T1566.002.
+*   **Constats**
+    *   Réception d'un e-mail provenant de securite@banque-alerte.example (domaine imitant une entité bancaire) avec un ton menaçant et urgent (« Votre compte sera suspendu sous 24 h ») (MITRE ATT&CK : T1566, T1566.002, T1684.001) [Agent phishing].
+    *   Présence d'un lien menant vers http://banque-alerte-verif.example/connexion (domaine tiers suspect) [Agent phishing].
+    *   L'employé n'a pas cliqué sur le lien, indiquant que l'attaque n'a pas abouti à une interaction [Agent phishing].
 
-### Recommandations
-1. Bloquer le domaine frauduleux ou l'URL http://banque-alerte-verif.example/connexion sur la passerelle de messagerie et le pare-feu proxy.
-2. Vérifier les journaux de messagerie pour identifier d'autres destinataires de cet e-mail dans l'organisation.
-3. Sensibiliser l'employé à ne pas cliquer sur les liens de ce type et à signaler les e-mails suspects.
+*   **Recommandations**
+    *   Bloquer le domaine et l'adresse de l'expéditeur sur la passerelle de messagerie [Agent phishing].
+    *   Vérifier si d'autres collaborateurs ont reçu ce même e-mail afin de s'assurer de sa portée [Agent phishing].
+    *   Sensibiliser l'employé à la vigilance face aux e-mails urgents et aux usurpations de domaines [Agent phishing].
 
 ## P2 (phishing) : attendus ['phishing'], obtenus ['phishing']
 
@@ -72,46 +72,45 @@ Aucune erreur de routage.
     "statut": "termine",
     "constats": [
       "La comptable (compta@entreprise.example) a reçu un message prétendument envoyé par le directeur général depuis l'adresse dg@entreprise-groupe.example.",
-      "Le message utilise un ton urgent et secret en demandant un virement de 48 000 euros vers un nouveau compte avant 17 h, avec interdiction d'en parler à personne.",
-      "Il s'agit d'une tentative classique de fraude au président (fraude au faux PDG) reposant sur l'ingénierie sociale.",
-      "Hypothèse : l'expéditeur usurpant l'identité du directeur général cherche à contourner les procédures de validation habituelles en invoquant l'urgence et l'autorité.",
-      "Les résultats SPF, DKIM et DMARC ne sont pas fournis dans les données, mais l'analyse du contenu et du contexte suffit à caractériser la tentative d'escroquerie.",
-      "Le virement n'est pas encore parti, ce qui indique que l'attaque n'a pas atteint son objectif financier final (hypothèse basée sur l'absence de mention d'un virement effectif)."
+      "Le message utilise des techniques d'ingénierie sociale caractéristiques de la fraude au président, combinant l'urgence ('avant 17 h'), l'autorité (fonction de directeur général) et le secret ('sans en parler à personne').",
+      "La demande porte sur un transfert financier frauduleux d'un montant de 48 000 € vers un nouveau compte.",
+      "Hypothèse : l'adresse de l'expéditeur dg@entreprise-groupe.example fait l'objet d'une usurpation ou d'un typosquatting pour tromper la victime.",
+      "Le virement n'est pas encore parti, ce qui indique que l'attaque a été interceptée à temps par la victime (hypothèse basée sur la déclaration de l'analyste)."
     ],
     "gravite": "elevee",
     "confiance": 0.9,
     "recommandations": [
-      "Suspendre immédiatement toute demande de virement liée à ce message.",
-      "Sensibiliser les équipes financières aux techniques de fraude au président et à l'ingénierie sociale.",
-      "Vérifier les en-têtes techniques du courriel (SPF, DKIM, DMARC) pour identifier une éventuelle usurpation de domaine.",
-      "Informer le directeur général par un canal sécurisé et vérifié (autre que la réponse au courriel) de l'existence de cette tentative d'usurpation."
+      "Suspendre immédiatement la demande de virement et ne procéder à aucun transfert de fonds.",
+      "Informer la direction générale par un canal de communication sécurisé et vérifié (téléphone direct ou de vive voix) pour confirmer la non-émission de la demande.",
+      "Sensibiliser les équipes comptables et financières aux techniques de fraude au président et aux consignes de double validation pour tout nouveau compte bancaire."
     ],
     "references": [
       "T1566",
+      "T1657",
       "T1684.001",
-      "T1657"
+      "T1684.002",
+      "T1598"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-Tentative probable de fraude au président (fraude au faux PDG) par ingénierie sociale visant la comptable (compta@entreprise.example), avec une gravité élevée. Le virement n'est pas encore parti selon les déclarations, suggérant que l'action malveillante n'a pas atteint son objectif financier.
+Tentative de fraude au président (fraude au CEO) par usurpation ou typosquatting d'adresse email, ciblant la comptable (compta@entreprise.example) pour un virement de 48 000 €. Gravité : **élevée**. Degré de certitude : la tentative est avérée, et le virement n'est potentiellement pas encore parti (sous réserve de la déclaration de l'analyste).
 
-### Constats et recommandations
+### Constats
+* La comptable (compta@entreprise.example) a reçu un message prétendument envoyé par le directeur général depuis l'adresse dg@entreprise-groupe.example (Agent phishing, gravité : élevée, confiance : 0.9).
+* Le message utilise des techniques d'ingénierie sociale (urgence, autorité et secret) pour un transfert financier frauduleux de 48 000 €.
+* Hypothèse : l'adresse de l'expéditeur dg@entreprise-groupe.example fait l'objet d'une usurpation ou d'un typosquatting.
+* Hypothèse : le virement n'est pas encore parti, l'attaque ayant été interceptée à temps par la victime.
 
-* **Agent phishing** (Gravité : élevée, Confiance : 0.9) :
-  * La comptable (compta@entreprise.example) a reçu un message prétendument envoyé par le directeur général depuis dg@entreprise-groupe.example, exigeant un virement de 48 000 euros avant 17 h, « sans en parler à personne ».
-  * Il s'agit d'une tentative classique de fraude au président reposant sur l'ingénierie sociale (MITRE ATT&CK : T1566, T1684.001, T1657).
-  * *Hypothèse* : l'expéditeur usurpant l'identité du directeur général cherche à contourner les procédures de validation habituelles en invoquant l'urgence et l'autorité.
-  * *Hypothèse* : le virement n'étant pas encore parti, l'attaque n'a pas atteint son objectif financier final.
-  * Les résultats SPF, DKIM et DMARC ne sont pas fournis dans les données.
+### Recommandations (par urgence)
+1. Suspendre immédiatement la demande de virement et ne procéder à aucun transfert de fonds.
+2. Informer la direction générale par un canal de communication sécurisé et vérifié (téléphone direct ou de vive voix) pour confirmer la non-émission de la demande.
+3. Sensibiliser les équipes comptables et financières aux techniques de fraude au président et aux consignes de double validation pour tout nouveau compte bancaire.
 
-* **Actions et investigations** :
-  * Suspendre immédiatement toute demande de virement liée à ce message.
-  * Informer le directeur général par un canal sécurisé et vérifié (autre que la réponse au courriel) de l'existence de cette tentative d'usurpation.
-  * Vérifier les en-têtes techniques du courriel (SPF, DKIM, DMARC) pour identifier une éventuelle usurpation de domaine.
-  * Sensibiliser les équipes financières aux techniques de fraude au président et à l'ingénierie sociale.
+### Références
+* MITRE ATT&CK : T1566, T1657, T1684.001, T1684.002, T1598
 
 ## P3 (phishing) : attendus ['phishing'], obtenus ['phishing']
 
@@ -121,46 +120,40 @@ Tentative probable de fraude au président (fraude au faux PDG) par ingénierie 
     "agent": "phishing",
     "statut": "termine",
     "constats": [
-      "L'e-mail usurpe l'identité des ressources humaines pour demander les identifiants du portail de paie.",
-      "L'expéditeur affiché est rh@entreprise.example.",
-      "Les contrôles d'authentification ont échoué avec spf=fail, dkim=none et dmarc=fail, ce qui confirme l'usurpation d'adresse e-mail au niveau technique.",
-      "Le champ Reply-To pointe vers l'adresse externe rh.paie@courrier-externe.example, ce qui constitue un indicateur de manipulation visant à détourner les réponses de la victime vers l'attaquant.",
-      "Le mécanisme repose sur l'ingénierie sociale en utilisant l'autorité des ressources humaines et un sentiment d'urgence ou d'importance lié à la paie pour soutirer des informations d'authentification."
+      "L'expéditeur affiché dans l'en-tête From est rh@entreprise.example, usurpant les ressources humaines.",
+      "L'adresse Reply-To pointe vers rh.paie@courrier-externe.example, ce qui indique que les réponses des victimes seront dirigées vers un domaine externe potentiellement contrôlé par l'attaquant.",
+      "Les résultats d'authentification des e-mails montrent des échecs critiques avec spf=fail, dkim=none et dmarc=fail, confirmant l'usurpation d'adresse e-mail au niveau des en-têtes.",
+      "Le contenu de l'e-mail utilise l'ingénierie sociale en se faisant passer pour les ressources humaines pour demander des informations sensibles, à savoir les identifiants du portail de paie."
     ],
     "gravite": "elevee",
-    "confiance": 0.9,
+    "confiance": 0.95,
     "recommandations": [
-      "Sensibiliser les utilisateurs à ne jamais transmettre leurs identifiants par e-mail.",
-      "Bloquer l'expéditeur et le domaine du Reply-To sur la passerelle de messagerie.",
-      "Mettre en place ou renforcer les politiques DMARC en mode rejet pour bloquer les e-mails non authentifiés."
+      "Sensibiliser les collaborateurs à ne jamais communiquer leurs identifiants ou informations sensibles par e-mail.",
+      "Bloquer le domaine ou l'adresse e-mail de l'attaquant ainsi que le domaine du Reply-To sur la passerelle de messagerie.",
+      "Mettre en place ou renforcer l'application stricte des politiques SPF, DKIM et DMARC pour rejeter les e-mails non authentifiés."
     ],
     "references": [
       "T1566",
-      "T1598",
-      "T1684.002"
+      "T1684.002",
+      "T1598"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-**Conclusion :** Tentative de phishing avérée par usurpation d'identité des ressources humaines visant à collecter des identifiants (Gravité : élevée).
+**Conclusion :** Tentative de phishing avérée par usurpation des ressources humaines (gravité : élevée).
 
 ### Constats
-* **Agent phishing** (Gravité : élevée, Confiance : 0.9) :
-  * L'e-mail usurpe l'identité des ressources humaines et demande les identifiants du portail de paie en utilisant l'ingénierie sociale (Références : T1566, T1598, T1684.002).
-  * L'expéditeur affiché est rh@entreprise.example.
-  * Les contrôles d'authentification ont échoué (spf=fail, dkim=none, dmarc=fail), confirmant techniquement l'usurpation d'adresse.
-  * Le champ Reply-To pointe vers l'adresse externe rh.paie@courrier-externe.example, visant à détourner les réponses vers l'attaquant.
+- L'e-mail affiche l'expéditeur rh@entreprise.example en usurpant les ressources humaines (phishing - Gravité : élevée, Confiance : 0.95, réf. : T1566, T1684.002, T1598).
+- L'adresse Reply-To pointe vers `rh.paie@courrier-externe.example`, dirigeant les réponses vers un domaine externe potentiellement contrôlé par l'attaquant.
+- Les résultats d'authentification présentent des échecs critiques (`spf=fail`, `dkim=none`, `dmarc=fail`), confirmant l'usurpation au niveau des en-têtes.
+- Le contenu utilise l'ingénierie sociale pour demander des identifiants du portail de paie.
 
 ### Recommandations
-1. **Confinement et remédiation immédiate :**
-   * Bloquer l'expéditeur et le domaine du Reply-To sur la passerelle de messagerie.
-2. **Investigation :**
-   * Vérifier si d'autres utilisateurs ont reçu cet e-mail et si des clics ou des soumissions d'identifiants ont eu lieu.
-3. **Durcissement :**
-   * Mettre en place ou renforcer les politiques DMARC en mode rejet pour bloquer les e-mails non authentifiés.
-   * Sensibiliser les utilisateurs à ne jamais transmettre leurs identifiants par e-mail.
+1. Bloquer le domaine ou l'adresse e-mail de l'attaquant ainsi que le domaine du Reply-To sur la passerelle de messagerie.
+2. Mettre en place ou renforcer l'application stricte des politiques SPF, DKIM et DMARC pour rejeter les e-mails non authentifiés.
+3. Sensibiliser les collaborateurs à ne jamais communiquer leurs identifiants ou informations sensibles par e-mail.
 
 ## P4 (phishing) : attendus ['phishing'], obtenus ['phishing']
 
@@ -170,38 +163,46 @@ Tentative probable de fraude au président (fraude au faux PDG) par ingénierie 
     "agent": "phishing",
     "statut": "termine",
     "constats": [
-      "Une collaboratrice a reçu un e-mail de l'expéditeur relance@fournisseur-paiement.example, qui est inconnu.",
-      "Le message utilise un ton menaçant en évoquant des pénalités pour inciter à une action rapide.",
-      "L'e-mail contient une pièce jointe nommée Facture_impayee.zip qui demande l'activation des macros.",
-      "Les données ne permettent pas de vérifier les résultats SPF, DKIM et DMARC, l'usurpation d'adresse est donc une hypothèse.",
-      "L'attaque a échoué car la collaboratrice n'a ouvert aucun document ni cliqué sur les éléments malveillants."
+      "La collaboratrice a reçu un e-mail provenant de l'adresse relance@fournisseur-paiement.example, avec le domaine relance@fournisseur-paiement.example inconnu.",
+      "Le message utilise un ton menaçant en évoquant des pénalités pour inciter à une action urgente.",
+      "L'e-mail contient une pièce jointe nommée Facture_impayee.zip et demande à l'utilisateur d'ouvrir le document et d'activer les macros.",
+      "Hypothèse : la pièce jointe archivée contient un fichier malveillant (type document bureautique piégé) exploitant les macros pour exécuter du code à l'insu de l'utilisateur.",
+      "La collaboratrice n'a ouvert aucun élément, ce qui indique que l'attaque a été bloquée côté utilisateur (hypothèse : aucune compromission constatée)."
     ],
     "gravite": "moyenne",
     "confiance": 0.9,
     "recommandations": [
-      "Sensibiliser la collaboratrice sur les risques liés à l'ouverture de pièces jointes inattendues et à l'activation des macros.",
-      "Signaler et bloquer l'adresse relance@fournisseur-paiement.example au niveau de la passerelle de messagerie.",
-      "Analyser la pièce jointe Facture_impayee.zip dans un environnement sécurisé (sandbox) pour identifier d'éventuels indicateurs de compromission supplémentaires."
+      "Sensibiliser la collaboratrice à ne jamais activer les macros sur des documents reçus par e-mail.",
+      "Bloquer l'expéditeur relance@fournisseur-paiement.example et le domaine associé sur la passerelle de messagerie.",
+      "Supprimer définitivement l'e-mail et sa pièce jointe de la messagerie."
     ],
     "references": [
       "T1566",
       "T1566.001",
-      "T1684.001"
+      "T1204.002"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-**Conclusion :** Tentative de phishing par e-mail avec pièce jointe malveillante (gravité moyenne, confiance 0,9 pour l'agent `phishing`). L'attaque a échoué car la collaboratrice n'a ouvert aucun document ni cliqué sur les éléments malveillants. L'usurpation d'adresse reste une hypothèse.
+Tentative de phishing par e-mail avec pièce jointe piégée (« Facture_impayee.zip ») invitant à activer les macros, bloquée par la collaboratrice qui n'a rien ouvert ; gravité moyenne (Agent phishing — Gravité : moyenne, Confiance : 0.9).
 
----
+### Constats
+* La collaboratrice a reçu un e-mail de relance@fournisseur-paiement.example (domaine inconnu) avec un ton menaçant (pénalités).
+* L'e-mail contient la pièce jointe « Facture_impayee.zip » et demande son ouverture ainsi que l'activation des macros.
+* Hypothèse : la pièce jointe archivée contient un fichier malveillant (type document bureautique piégé) exploitant les macros pour exécuter du code à l'insu de l'utilisateur.
+* La collaboratrice n'a ouvert aucun élément, ce qui indique que l'attaque a été bloquée côté utilisateur (hypothèse : aucune compromission constatée).
 
-### Constats et Recommandations
+### Recommandations
+1. Supprimer définitivement l'e-mail et sa pièce jointe de la messagerie.
+2. Bloquer l'expéditeur relance@fournisseur-paiement.example et le domaine associé sur la passerelle de messagerie.
+3. Sensibiliser la collaboratrice à ne jamais activer les macros sur des documents reçus par e-mail.
 
-1. **Bloquer et signaler l'expéditeur** : Bloquer l'adresse `relance@fournisseur-paiement.example` au niveau de la passerelle de messagerie (phishing - moyenne - 0.9). [T1566, T1566.001, T1684.001]
-2. **Analyser la pièce jointe** : Analyser le fichier `Facture_impayee.zip` dans un environnement sécurisé (sandbox) pour identifier d'éventuels indicateurs de compromission supplémentaires (phishing - moyenne - 0.9). [T1566, T1566.001, T1684.001]
-3. **Sensibiliser l'utilisatrice** : Sensibiliser la collaboratrice sur les risques liés à l'ouverture de pièces jointes inattendues et à l'activation des macros (phishing - moyenne - 0.9). [T1566, T1566.001, T1684.001]
+### Références
+* T1566
+* T1566.001
+* T1204.002
 
 ## P5 (phishing) : attendus ['phishing'], obtenus ['phishing']
 
@@ -211,24 +212,23 @@ Tentative probable de fraude au président (fraude au faux PDG) par ingénierie 
     "agent": "phishing",
     "statut": "termine",
     "constats": [
-      "Le salarié a reçu un SMS frauduleux contenant une URL pointant vers http://suivi-colis.example/paiement.",
-      "Le message utilise un prétexte d'urgence et de service de livraison (colis bloqué, frais minimes de 1,99 €) pour induire en erreur.",
-      "Le domaine suivi-colis.example imite un service légitime de suivi de colis pour tromper la victime.",
-      "Le salarié a suivi le lien et saisi le numéro de sa carte bancaire professionnelle, ce qui constitue une compromission avérée des données financières."
+      "Le salarié a reçu un SMS frauduleux (smishing) l'informant d'un colis bloqué.",
+      "Le message utilise un prétexte financier urgent et faible (régler 1,99 €) pour inciter à l'action.",
+      "Le message contient un lien malveillant pointant vers l'URL http://suivi-colis.example/paiement imitant un service de livraison.",
+      "Le salarié a suivi le lien et a saisi le numéro de sa carte bancaire professionnelle, ce qui constitue une compromission de données financières."
     ],
     "gravite": "elevee",
-    "confiance": 0.95,
+    "confiance": 1.0,
     "recommandations": [
       "Faire opposition immédiatement sur la carte bancaire professionnelle compromise.",
-      "Notifier le service financier et la sécurité informatique pour surveiller les transactions suspectes liées à cette carte.",
-      "Sensibiliser le salarié et les équipes sur les techniques de smishing liées aux faux colis et aux paiements en ligne."
+      "Informer le service financier et la sécurité informatique de l'entreprise de la compromission des données bancaires.",
+      "Sensibiliser le salarié concerné et les équipes aux risques du phishing par SMS (smishing) et à la saisie d'informations sensibles sur des liens reçus par message."
     ],
     "references": [
       "T1566",
       "T1566.002",
       "T1598",
       "T1598.003",
-      "T1684.001",
       "T1204.001",
       "T1657"
     ],
@@ -237,17 +237,20 @@ Tentative probable de fraude au président (fraude au faux PDG) par ingénierie 
 ]
 ```
 
-Le salarié a été victime d'une campagne de smishing : il a cliqué sur un SMS frauduleux et saisi les informations de sa carte bancaire professionnelle sur un site de phishing, entraînant une compromission avérée des données financières. Gravité la plus élevée : Élevée.
+### Conclusion
+Un salarié a été victime d'une attaque de phishing par SMS (smishing) l'incitant à saisir les informations de sa carte bancaire professionnelle sur une page frauduleuse, entraînant une compromission de données financières. Gravité la plus élevée : **Élevée** (Agent phishing — Gravité : élevée, Confiance : 1.0).
+
+---
 
 ### Constats
-* Le salarié a reçu un SMS frauduleux contenant une URL pointant vers http://suivi-colis.example/paiement, utilisant un prétexte de colis bloqué pour l'inciter à payer 1,99 € (MITRE ATT&CK : T1566, T1566.002, T1598, T1598.003, T1684.001).
-* Le domaine suivi-colis.example imite un service légitime de suivi de colis (Agent : phishing, Gravité : Élevée, Confiance : 0.95).
-* Le salarié a suivi le lien et saisi le numéro de sa carte bancaire professionnelle, ce qui constitue une compromission avérée des données financières (MITRE ATT&CK : T1204.001, T1657).
+* Le salarié a reçu un SMS frauduleux (smishing) concernant un colis bloqué, utilisant un prétexte financier urgent (régler 1,99 €) pour l'inciter à agir (MITRE ATT&CK : T1566, T1566.002, T1598, T1598.003).
+* Le message contient un lien malveillant pointant vers l'URL http://suivi-colis.example/paiement imitant un service de livraison.
+* Le salarié a suivi le lien et a saisi le numéro de sa carte bancaire professionnelle (MITRE ATT&CK : T1204.001, T1657), ce qui constitue une compromission de données financières.
 
 ### Recommandations
 1. Faire opposition immédiatement sur la carte bancaire professionnelle compromise.
-2. Notifier le service financier et la sécurité informatique pour surveiller les transactions suspectes liées à cette carte.
-3. Sensibiliser le salarié et les équipes sur les techniques de smishing liées aux faux colis et aux paiements en ligne.
+2. Informer le service financier et la sécurité informatique de l'entreprise de la compromission des données bancaires.
+3. Sensibiliser le salarié concerné et les équipes aux risques du phishing par SMS (smishing) et à la saisie d'informations sensibles sur des liens reçus par message.
 
 ## W1 (web) : attendus ['web'], obtenus ['web']
 
@@ -257,16 +260,16 @@ Le salarié a été victime d'une campagne de smishing : il a cliqué sur un SMS
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Une requête HTTP GET a été émise depuis l'adresse IP 198.51.100.7 vers le script /produits avec le paramètre id contenant la chaîne encodée 1%27%20OR%201%3D1--%20, correspondant à une structure d'injection SQL.",
-      "La réponse du serveur renvoie un code HTTP 200 avec une taille de 51,234 octets, ce qui dépasse significativement la taille habituelle de 2,000 octets observée pour les autres appels à ce script.",
-      "Hypothèse : la modification de la taille de la réponse indique que la structure de la requête SQL sous-jacente a probablement été modifiée et a permis de contourner les filtres ou de récupérer un volume important de données, suggérant une exploitation réussie."
+      "Une requête HTTP GET a été émise par l'adresse IP 198.51.100.7 vers l'URI /produits avec un paramètre id contenant une charge utile d'injection SQL basée sur une tautologie (1=1) et des commentaires SQL (--).",
+      "La réponse du serveur HTTP est un code 200 avec une taille de 51,234 octets, ce qui dépasse largement la taille habituelle de 2,000 octets pour cette ressource.",
+      "L'augmentation significative du volume de la réponse indique par hypothèse que la structure de la requête SQL sous-jacente a été modifiée et que l'extraction non autorisée d'un ensemble de données plus large a réussi."
     ],
     "gravite": "elevee",
     "confiance": 0.85,
     "recommandations": [
-      "Examiner immédiatement les journaux applicatifs et les requêtes SQL exécutées pour confirmer l'extraction de données non autorisées.",
-      "Mettre en place ou renforcer l'utilisation de requêtes préparées pour la gestion des paramètres dans l'application web.",
-      "Appliquer un filtrage et une validation stricts sur tous les paramètres d'entrée, en particulier sur le paramètre id."
+      "Mettre en place des requêtes paramétrées (prepared statements) pour neutraliser l'injection SQL sur le paramètre id de l'URI /produits.",
+      "Analyser les journaux applicatifs pour identifier précisément les données exfiltrées lors de cette requête.",
+      "Durcir la validation et l'échappement des entrées utilisateur au niveau de l'application web."
     ],
     "references": [
       "T1190",
@@ -277,19 +280,17 @@ Le salarié a été victime d'une campagne de smishing : il a cliqué sur un SMS
 ]
 ```
 
-Une tentative d'injection SQL a été observée depuis l'adresse IP 198.51.100.7, provoquant une réponse anormalement volumineuse du serveur web (51 234 octets au lieu de 2 000). Il est suggéré que cela pourrait indiquer une extraction de données, avec une gravité évaluée à élevée (confiance : 0.85).
+Une attaque par injection SQL a été tentée et a probablement réussi, entraînant une exfiltration potentielle de données depuis la boutique via l'adresse 198.51.100.7. La gravité est élevée (agent web : gravité elevee, confiance 0.85).
 
 ### Constats
-* **Agent web** (Gravité : élevée, Confiance : 0.85) :
-  * Une requête HTTP GET a été émise depuis l'adresse IP 198.51.100.7 vers le script `/produits` avec le paramètre `id` contenant une structure d'injection SQL (`1%27%20OR%201%3D1--%20`).
-  * La réponse du serveur renvoie un code HTTP 200 avec une taille de 51 234 octets, dépassant la taille habituelle de 2 000 octets.
-  * **Hypothèse :** la modification de la taille de la réponse indique que la structure de la requête SQL sous-jacente a probablement été modifiée et a permis de contourner les filtres ou de récupérer un volume important de données, suggérant une exploitation réussie.
-  * *Références :* T1190, CWE-89.
+* Une requête HTTP GET a été émise par l'adresse IP 198.51.100.7 vers l'URI `/produits` avec un paramètre id contenant une charge utile d'injection SQL basée sur une tautologie (1=1) et des commentaires SQL (`--`) (MITRE ATT&CK: T1190, CWE: CWE-89).
+* La réponse du serveur HTTP est un code 200 avec une taille de 51 234 octets, ce qui dépasse largement la taille habituelle de 2 000 octets pour cette ressource.
+* *(Hypothèse)* L'augmentation significative du volume de la réponse indique que la structure de la requête SQL sous-jacente a été modifiée et que l'extraction non autorisée d'un ensemble de données plus large a réussi.
 
 ### Recommandations
-1. Examiner immédiatement les journaux applicatifs et les requêtes SQL exécutées pour confirmer l'extraction de données non autorisées.
-2. Mettre en place ou renforcer l'utilisation de requêtes préparées pour la gestion des paramètres dans l'application web.
-3. Appliquer un filtrage et une validation stricts sur tous les paramètres d'entrée, en particulier sur le paramètre `id`.
+1. Analyser les journaux applicatifs pour identifier précisément les données exfiltrées lors de cette requête.
+2. Mettre en place des requêtes paramétrées (prepared statements) pour neutraliser l'injection SQL sur le paramètre id de l'URI `/produits`.
+3. Durcir la validation et l'échappement des entrées utilisateur au niveau de l'application web.
 
 ## W2 (web) : attendus ['web'], obtenus ['web']
 
@@ -299,18 +300,20 @@ Une tentative d'injection SQL a été observée depuis l'adresse IP 198.51.100.7
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Une requête GET a été émise par l'adresse IP 192.0.2.14 pour le chemin /telecharger avec le paramètre fichier contenant la séquence de traversée de répertoires '../../../../etc/passwd'.",
-      "Le serveur a répondu avec un code HTTP 200 et un volume de 1843 octets, ce qui constitue un indice suggérant que le fichier sensible demandé a potentiellement été retourné au client, bien que cela reste une hypothèse nécessitant l'inspection du contenu de la réponse pour être confirmée comme une exploitation réussie."
+      "Une requête HTTP GET a été émise par l'adresse 192.0.2.14 (classée réservée aux exemples, hors des réseaux privés) le 29/Nov/2026 à 11:03:51.",
+      "La requête cible l'URL /telecharger avec le paramètre fichier contenant la séquence de traversée de répertoires '../../../../etc/passwd'.",
+      "Le serveur a répondu avec un code HTTP 200 et un corps de 1843 octets, ce qui constitue un indice fort que le fichier a potentiellement été lu et renvoyé, indiquant une exploitation réussie sous réserve de vérification du contenu de la réponse.",
+      "L'adresse 192.0.2.14 est identifiée comme source de la requête."
     ],
     "gravite": "elevee",
     "confiance": 0.8,
     "recommandations": [
-      "Vérifier le contenu exact de la réponse associée au code 200 pour confirmer si le fichier système a réellement été divulgué.",
-      "Corriger le mécanisme de traitement du paramètre 'fichier' dans l'application web pour valider et restreindre strictement les chemins d'accès autorisés.",
-      "Mettre en place un système de journalisation et de détection des tentatives d'accès non autorisées aux fichiers du système."
+      "Vérifier immédiatement le contenu de la réponse HTTP renvoyée (taille de 1843 octets) pour confirmer si le fichier système sensible a réellement été divulgué.",
+      "Corriger la vulnérabilité de traversée de répertoires dans l'application web en validant et en nettoyant les entrées utilisateur pour le paramètre gérant les fichiers.",
+      "Mettre en place des mécanismes de contrôle d'accès stricts et utiliser des fonctions de normalisation de chemin (comme realpath) pour interdire l'accès aux répertoires parents."
     ],
     "references": [
-      "T1083",
+      "T1190",
       "CWE-22"
     ],
     "infos_manquantes": []
@@ -319,16 +322,23 @@ Une tentative d'injection SQL a été observée depuis l'adresse IP 198.51.100.7
 ```
 
 ### Conclusion
-Une tentative de traversée de répertoires (`../../../../etc/passwd`) a été émise par l'adresse IP 192.0.2.14, suivie d'une réponse HTTP 200 renvoyant 1843 octets. Il est possible que le fichier sensible ait été divulgué, suggérant une exploitation potentielle qui reste à confirmer par l'inspection de la réponse. La gravité est élevée.
+Une tentative de traversée de répertoires (`../../../../etc/passwd`) a été émise par l'adresse 192.0.2.14 le 29/Nov/2026 à 11:03:51. Le serveur a répondu par un code HTTP 200 (1843 octets), ce qui suggère potentiellement une exploitation réussie sous réserve de vérification. (Agent `web` - Gravité : élevée, Confiance : 0.8).
 
-### Constats (Agent web - Gravité : élevée, Confiance : 0.8)
-* Une requête GET a été émise par l'adresse IP 192.0.2.14 pour le chemin `/telecharger` avec le paramètre `fichier` contenant la séquence `../../../../etc/passwd` (MITRE ATT&CK : T1083, CWE : CWE-22).
-* Le serveur a répondu avec un code HTTP 200 et un volume de 1843 octets, ce qui constitue un indice suggérant (hypothèse) que le fichier sensible demandé a potentiellement été retourné au client.
+---
 
-### Recommandations
-1. Vérifier le contenu exact de la réponse associée au code 200 pour confirmer si le fichier système a réellement été divulgué.
-2. Corriger le mécanisme de traitement du paramètre `fichier` dans l'application web pour valider et restreindre strictement les chemins d'accès autorisés.
-3. Mettre en place un système de journalisation et de détection des tentatives d'accès non autorisées aux fichiers du système.
+### Constats
+* Une requête HTTP GET a été émise par l'adresse 192.0.2.14 (classée réservée aux exemples, hors des réseaux privés) le 29/Nov/2026 à 11:03:51 (Réf : T1190).
+* La requête cible l'URL `/telecharger` avec le paramètre fichier contenant la séquence de traversée de répertoires `../../../../etc/passwd` (Réf : CWE-22).
+* Le serveur a répondu avec un code HTTP 200 et un corps de 1843 octets, indiquant potentiellement que le fichier a été lu et renvoyé (exploitation possible sous réserve de vérification).
+
+### Recommandations (par ordre d'urgence)
+
+1. **Vérification et analyse immédiate**
+   * Vérifier immédiatement le contenu de la réponse HTTP renvoyée (taille de 1843 octets) pour confirmer si le fichier système sensible a réellement été divulgué.
+
+2. **Remédiation applicative**
+   * Corriger la vulnérabilité de traversée de répertoires dans l'application web en validant et en nettoyant les entrées utilisateur pour le paramètre gérant les fichiers (Réf : CWE-22, T1190).
+   * Mettre en place des mécanismes de contrôle d'accès stricts et utiliser des fonctions de normalisation de chemin (comme `realpath`) pour interdire l'accès aux répertoires parents.
 
 ## W3 (web) : attendus ['web'], obtenus ['web']
 
@@ -338,15 +348,17 @@ Une tentative de traversée de répertoires (`../../../../etc/passwd`) a été �
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Une requête HTTP GET a été émise par l'adresse IP 203.0.113.21 vers le chemin /recherche avec le paramètre q contenant une charge utile de type script.",
-      "Le serveur a répondu avec un code HTTP 200, ce qui indique que la page a été renvoyée.",
-      "Le terme cherché est réaffiché tel quel dans la page de résultats, ce qui constitue une hypothèse de vulnérabilité aux scripts intersites (XSS) réfléchi."
+      "Une requête HTTP GET a été émise par l'adresse IP 203.0.113.21 sur le chemin de recherche avec un paramètre contenant une balise script et du code JavaScript (« <script>alert(1)</script> »).",
+      "Le serveur a répondu avec un code HTTP 200, ce qui indique que la requête a été traitée.",
+      "Le terme cherché est réaffiché tel quel dans la page de résultats sans encodage ou assainissement préalable (hypothèse confirmée par le témoignage des visiteurs et la description du comportement de l'application).",
+      "L'exécution du code JavaScript dans le navigateur des visiteurs provoquant l'apparition d'une fenêtre surgissante démontre une exploitation réussie d'une vulnérabilité de type Cross-Site Scripting réfléchi."
     ],
     "gravite": "moyenne",
-    "confiance": 0.8,
+    "confiance": 0.9,
     "recommandations": [
-      "Implémenter un encodage contextuel des données utilisateur avant leur réaffichage dans le code HTML de la page de recherche.",
-      "Mettre en place une politique de sécurité du contenu (CSP) stricte pour limiter l'exécution de scripts non autorisés."
+      "Mettre en place un encodage contextuel de toutes les données fournies par les utilisateurs avant de les réafficher dans le corps de la page HTML.",
+      "Déployer une politique de sécurité du contenu (CSP) stricte pour restreindre l'exécution de scripts non autorisés.",
+      "Analyser les journaux pour identifier d'autres requêtes similaires provenant d'autres sources."
     ],
     "references": [
       "CWE-79"
@@ -356,24 +368,18 @@ Une tentative de traversée de répertoires (`../../../../etc/passwd`) a été �
 ]
 ```
 
-### Synthèse
-
-Un XSS réfléchi est possible (gravité : **moyenne**, confiance : 0,8) sur la page de recherche à la suite d'une requête émise par 203.0.113.21, provoquant l'affichage de fenêtres indésirables chez les visiteurs.
-
----
+Une vulnérabilité de Cross-Site Scripting réfléchi (XSS) a été exploitée avec succès, permettant l'affichage de fenêtres surgissantes chez les visiteurs (Agent web : Gravité moyenne, Confiance 0,9).
 
 ### Constats
-
-* Une requête HTTP GET a été émise par l'adresse IP 203.0.113.21 vers le chemin `/recherche` avec le paramètre `q` contenant une charge utile de type script.
-* Le serveur a répondu avec un code HTTP 200, ce qui indique que la page a été renvoyée.
-* Hypothèse : le terme cherché est réaffiché tel quel dans la page de résultats, ce qui constitue une vulnérabilité aux scripts intersites (XSS) réfléchi (CWE-79).
-
----
+* Une requête HTTP GET a été émise par l'adresse 203.0.113.21 sur le chemin de recherche avec un paramètre contenant du code JavaScript (`<script>alert(1)</script>`).
+* Le serveur a répondu avec un code HTTP 200, indiquant le traitement de la requête (CWE-79).
+* Le terme cherché est réaffiché tel quel dans la page de résultats sans encodage ou assainissement préalable (hypothèse confirmée par le témoignage des visiteurs et la description du comportement de l'application).
+* L'exécution du code JavaScript dans le navigateur des visiteurs démontre une exploitation réussie d'une vulnérabilité de type Cross-Site Scripting réfléchi (CWE-79).
 
 ### Recommandations
-
-1. Implémenter un encodage contextuel des données utilisateur avant leur réaffichage dans le code HTML de la page de recherche (CWE-79).
-2. Mettre en place une politique de sécurité du contenu (CSP) stricte pour limiter l'exécution de scripts non autorisés.
+1. Mettre en place un encodage contextuel de toutes les données fournies par les utilisateurs avant de les réafficher dans le corps de la page HTML (CWE-79).
+2. Déployer une politique de sécurité du contenu (CSP) stricte pour restreindre l'exécution de scripts non autorisés (CWE-79).
+3. Analyser les journaux pour identifier d'autres requêtes similaires provenant d'autres sources (CWE-79).
 
 ## W4 (web) : attendus ['web'], obtenus ['web']
 
@@ -383,24 +389,21 @@ Un XSS réfléchi est possible (gravité : **moyenne**, confiance : 0,8) sur la 
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Un volume de 1 200 requêtes POST a été observé en l'espace de 5 minutes sur le chemin /wp-login.php depuis l'adresse IP 192.0.2.55.",
-      "Les requêtes ont initialement généré un code de réponse HTTP 200, suggérant des tentatives infructueuses successives.",
-      "La dernière requête de la série a provoqué une redirection 302 vers le chemin /wp-admin/, ce qui constitue un indicateur fort d'une authentification réussie.",
-      "L'attaque s'appuie sur des essais répétés d'authentification à un rythme élevé, ce qui caractérise une tentative de force brute ou de bourrage d'identifiants."
+      "Observation de 1 200 requetes POST emises depuis l'adresse 192.0.2.55 vers la page /wp-login.php en l'espace de 5 minutes.",
+      "Les premieres requetes recoivent un code de reponse HTTP 200, ce qui constitue une hypothese d'echecs repetes d'authentification ou d'affichage du formulaire.",
+      "La derniere requete de la sequence recoit un code de reponse HTTP 302 avec une redirection vers /wp-admin/, ce qui indique une tentative d'authentification reussie."
     ],
-    "gravite": "critique",
-    "confiance": 0.9,
+    "gravite": "elevee",
+    "confiance": 0.85,
     "recommandations": [
-      "Confinement immédiat : désactiver ou suspendre le compte compromis qui a permis d'obtenir la redirection 302 vers /wp-admin/, réinitialiser ses accès et fermer toutes ses sessions actives.",
-      "Bloquer l'adresse IP 192.0.2.55 au niveau du pare-feu ou du pare-feu applicatif web (WAF).",
-      "Mettre en place une limitation du taux de requêtes (rate limiting) et une protection par CAPTCHA sur la page de connexion /wp-login.php.",
-      "Lancer une investigation sur les journaux du serveur web et de l'application pour identifier les actions réalisées après l'accès à /wp-admin/."
+      "Suspendre temporairement l'acces depuis l'adresse 192.0.2.55 pour bloquer la poursuite des requetes.",
+      "Verifier l'activite du compte concerne pour detecter toute compromission potentielle suite a la redirection vers /wp-admin/.",
+      "Mettre en place une limitation du nombre de requetes (rate limiting) ou un mecanisme de type CAPTCHA sur la page de connexion."
     ],
     "references": [
       "T1110",
       "T1110.001",
-      "CWE-307",
-      "CWE-287"
+      "CWE-307"
     ],
     "infos_manquantes": []
   }
@@ -408,21 +411,17 @@ Un XSS réfléchi est possible (gravité : **moyenne**, confiance : 0,8) sur la 
 ```
 
 ### Conclusion
-Une attaque de force brute ou de bourrage d'identifiants (MITRE T1110, T1110.001 ; CWE-307, CWE-287) est en cours depuis l'adresse IP 192.0.2.55, avec un volume de 1 200 requêtes POST en 5 minutes sur `/wp-login.php`. La dernière requête a provoqué une redirection 302 vers `/wp-admin/`, ce qui suggère fortement une authentification réussie. (Agent: web | Gravité: critique | Confiance: 0.9).
+Une attaque par force brute sur le formulaire de connexion WordPress est probable, suggérée par 1 200 requêtes POST en 5 minutes depuis 192.0.2.55. La dernière requête ayant reçu une redirection 302 vers `/wp-admin/`, une compromission de compte est possible. (Gravité : élevée, Confiance : 0,85).
 
----
+### Constats (Agent web - Gravité : élevée, Confiance : 0,85)
+* Observation de 1 200 requêtes POST émises depuis l'adresse 192.0.2.55 vers la page `/wp-login.php` en l'espace de 5 minutes.
+* Les premières requêtes reçoivent un code de réponse HTTP 200 (hypothèse d'échecs répétés d'authentification ou d'affichage du formulaire).
+* La dernière requête de la séquence reçoit un code de réponse HTTP 302 avec une redirection vers `/wp-admin/` (indication d'une tentative d'authentification réussie).
 
-### Constats et Recommandations (par urgence)
-
-**1. Confinement et arrêt des pertes**
-*   Confinement immédiat : désactiver ou suspendre le compte compromis ayant permis d'obtenir la redirection 302 vers `/wp-admin/`, réinitialiser ses accès et fermer toutes ses sessions actives. *(Référence agent web)*
-*   Bloquer l'adresse IP 192.0.2.55 (considérée par hypothèse comme externe ou à vérifier) au niveau du pare-feu ou du pare-feu applicatif web (WAF). *(Référence agent web)*
-
-**2. Investigation**
-*   Lancer une investigation sur les journaux du serveur web et de l'application pour identifier les actions réalisées après l'accès à `/wp-admin/`. *(Référence agent web)*
-
-**3. Durcissement**
-*   Mettre en place une limitation du taux de requêtes (*rate limiting*) et une protection par CAPTCHA sur la page de connexion `/wp-login.php`. *(Référence agent web)*
+### Recommandations
+1. Suspendre immédiatement l'accès depuis l'adresse 192.0.2.55 pour bloquer toute poursuite de l'attaque.
+2. Isoler et vérifier l'activité du compte concerné pour détecter toute compromission potentielle suite à la redirection vers `/wp-admin/`.
+3. Mettre en place une limitation du nombre de requêtes (*rate limiting*) ou un mécanisme de type CAPTCHA sur la page de connexion (MITRE ATT&CK : T1110, T1110.001 ; CWE-307).
 
 ## W5 (web) : attendus ['web'], obtenus ['web']
 
@@ -432,16 +431,17 @@ Une attaque de force brute ou de bourrage d'identifiants (MITRE T1110, T1110.001
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Une requête HTTP GET a été reçue depuis l'adresse IP 198.51.100.88 sur le chemin /outils/ping.",
-      "Le paramètre hote contient une charge utile d'injection de commande système (séparateur point-virgule suivi de la commande cat /etc/hostname).",
-      "Le serveur a répondu avec un code HTTP 200 et un volume de 312 octets, ce qui constitue un indice suggérant une exécution possible de la commande, sans toutefois constituer une preuve formelle d'exploitation réussie sans analyse complémentaire des journaux applicatifs ou du contenu de la réponse."
+      "Une requête HTTP GET a été reçue depuis l'adresse IP 198.51.100.88 vers le chemin /outils/ping.",
+      "Le paramètre hote contient une charge utile encodée en URL (127.0.0.1%3Bcat%20%2Fetc%2Fhostname), ce qui correspond à un point-virgule suivi de la commande système cat /etc/hostname.",
+      "L'utilisation d'un point-virgule pour enchaîner les commandes indique une tentative d'injection de commande du système d'exploitation.",
+      "La réponse du serveur renvoie un code HTTP 200 avec une taille de 312 octets (constat basé sur les données de l'analyste), ce qui constitue un indice suggérant que l'application a exécuté la commande et renvoyé le résultat, bien que la réussite de l'exploitation demeure une hypothèse nécessitant une vérification approfondie des journaux applicatifs."
     ],
     "gravite": "elevee",
     "confiance": 0.8,
     "recommandations": [
-      "Inspecter les journaux de l'application et du système pour vérifier si le contenu de /etc/hostname a été renvoyé dans la réponse HTTP 200.",
-      "Corriger la vulnérabilité dans l'outil de diagnostic en évitant de passer des paramètres utilisateur directement à un interpréteur de commandes système.",
-      "Mettre en place une validation stricte et un filtrage des entrées pour le paramètre de l'hôte."
+      "Mettre en place une validation stricte et un filtrage des entrées utilisateur pour le paramètre hote, en n'autorisant que les formats valides d'adresses IP ou de noms d'hôtes.",
+      "Éviter d'exécuter des commandes système directement à partir d'entrées non sécurisées et privilégier les bibliothèques ou API natives pour effectuer les vérifications de type ping.",
+      "Examiner les journaux de l'application et du système pour déterminer si le contenu du fichier /etc/hostname a effectivement été divulgué dans la réponse HTTP 200."
     ],
     "references": [
       "T1190",
@@ -454,20 +454,24 @@ Une attaque de force brute ou de bourrage d'identifiants (MITRE T1110, T1110.001
 ]
 ```
 
-Une injection de commande système potentielle a été reçue sur l'outil de diagnostic intranet depuis l'adresse IP 198.51.100.88, avec une exécution suggérée mais non formellement prouvée (gravité : élevée).
+Tentative d'injection de commande OS détectée via le paramètre `hote`, avec une réponse HTTP 200 suggérant potentiellement l'exécution de la commande, bien que la réussite de l'exploitation demeure une hypothèse (Gravité : élevée).
 
 ### Constats
-* **Agent web** (gravité : élevée, confiance : 0.8) :
-  * Une requête HTTP GET a été reçue depuis l'adresse IP 198.51.100.88 sur le chemin `/outils/ping`.
-  * Le paramètre `hote` contient une charge utile d'injection de commande système (séparateur point-virgule suivi de la commande `cat /etc/hostname`).
-  * Le serveur a répondu avec un code HTTP 200 et un volume de 312 octets, suggérant une exécution possible de la commande (références : T1190, T1059, T1059.004, CWE-78).
+* **web** (Gravité : élevée, Confiance : 0.8) :
+  * Une requête HTTP GET a été reçue depuis l'adresse IP 198.51.100.88 vers le chemin `/outils/ping`.
+  * Le paramètre `hote` contient une charge utile encodée en URL (127.0.0.1%3Bcat%20%2Fetc%2Fhostname), ce qui correspond à un point-virgule suivi de la commande système `cat /etc/hostname`.
+  * L'utilisation d'un point-virgule pour enchaîner les commandes indique une tentative d'injection de commande du système d'exploitation.
+  * La réponse du serveur renvoie un code HTTP 200 avec une taille de 312 octets (constat basé sur les données de l'analyste).
+  * *Hypothèse* : Indice suggérant que l'application a exécuté la commande et renvoyé le résultat, bien que la réussite de l'exploitation demeure à vérifier par les journaux applicatifs.
 
-### Recommandations
+### Recommandations (par urgence)
+
 1. **Investigation** :
-   * Inspecter les journaux de l'application et du système pour vérifier si le contenu de `/etc/hostname` a été renvoyé dans la réponse HTTP 200.
+   * Examiner les journaux de l'application et du système pour déterminer si le contenu du fichier `/etc/hostname` a effectivement été divulgué dans la réponse HTTP 200 [T1190, T1059, T1059.004, CWE-78].
+
 2. **Durcissement** :
-   * Corriger la vulnérabilité dans l'outil de diagnostic en évitant de passer des paramètres utilisateur directement à un interpréteur de commandes système.
-   * Mettre en place une validation stricte et un filtrage des entrées pour le paramètre de l'hôte.
+   * Mettre en place une validation stricte et un filtrage des entrées utilisateur pour le paramètre `hote`, en n'autorisant que les formats valides d'adresses IP ou de noms d'hôtes [T1190, T1059, T1059.004, CWE-78].
+   * Éviter d'exécuter des commandes système directement à partir d'entrées non sécurisées et privilégier les bibliothèques ou API natives pour effectuer les vérifications de type ping [T1190, T1059, T1059.004, CWE-78].
 
 ## R1 (reseau) : attendus ['reseau'], obtenus ['reseau']
 
@@ -477,47 +481,45 @@ Une injection de commande système potentielle a été reçue sur l'outil de dia
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "Une tentative de force brute SSH a été observée depuis l'adresse IP 203.0.113.45.",
-      "La cible de l'attaque est le compte root.",
-      "Le volume observé est de 500 échecs d'authentification en 2 minutes.",
-      "Hypothèse : le service SSH est exposé sur Internet, bien que l'adresse source ne suffise pas à le prouver de manière formelle.",
-      "Aucune réussite d'authentification n'a été constatée à ce stade.",
-      "Mécanisme de l'attaque : envoi automatisé massif de requêtes d'authentification sur le service SSH afin de deviner les identifiants du compte privilégié."
+      "500 échecs d'authentification SSH ont été enregistrés sur le compte root.",
+      "L'attaque s'est déroulée sur une période courte de 2 minutes.",
+      "L'adresse source est 203.0.113.45, classée comme réservée aux exemples, hors des réseaux privés.",
+      "Aucune connexion réussie n'a été observée à ce stade.",
+      "Hypothèse : le service SSH est exposé et la source utilise un outil automatisé pour tenter de deviner le mot de passe."
     ],
     "gravite": "moyenne",
-    "confiance": 0.85,
+    "confiance": 0.9,
     "recommandations": [
-      "Désactiver l'authentification par mot de passe pour le compte root sur le service SSH et interdire les connexions SSH directes pour ce compte.",
-      "Mettre en place un mécanisme de limitation des tentatives d'authentification et de bannissement dynamique des adresses IP suspectes, tel que fail2ban.",
-      "Restreindre l'accès au service SSH par liste blanche d'adresses IP ou via un réseau virtuel privé (VPN)."
+      "Désactiver l'authentification par mot de passe pour le compte root sur le service SSH.",
+      "Mettre en place un mécanisme de limitation des tentatives de connexion ou de bannissement automatique des adresses sources après plusieurs échecs.",
+      "Vérifier les journaux pour identifier d'éventuelles autres sources ou des tentatives sur d'autres comptes."
     ],
     "references": [
       "T1110",
       "T1110.001",
-      "T1021.004",
-      "CWE-307",
-      "CWE-521"
+      "CWE-307"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-Une tentative de force brute SSH sur le compte root est en cours depuis l'adresse 203.0.113.45 (500 échecs en 2 minutes), sans connexion réussie constatée à ce stade. Gravité : moyenne (agent reseau, confiance 0.85).
+### Synthèse de l'analyse
+
+Une campagne de force brute SSH visant le compte root depuis l'adresse 203.0.113.45 a généré 500 échecs d'authentification en 2 minutes, sans succès observé à ce stade. La gravité globale est évaluée à **moyenne** (agent **reseau**, confiance : 0.9).
 
 ### Constats
-* Une tentative de force brute SSH a été observée depuis l'adresse IP 203.0.113.45 (T1110, T1110.001, CWE-307).
-* La cible de l'attaque est le compte root (T1021.004, CWE-521).
-* Le volume observé est de 500 échecs d'authentification en 2 minutes.
-* Hypothèse : le service SSH est exposé sur Internet, bien que l'adresse source ne suffise pas à le prouver de manière formelle.
-* Aucune réussite d'authentification n'a été constatée à ce stade.
-* Mécanisme de l'attaque : envoi automatisé massif de requêtes d'authentification sur le service SSH afin de deviner les identifiants du compte privilégié.
+
+* 500 échecs d'authentification SSH ont été enregistrés sur le compte root en 2 minutes depuis l'adresse 203.0.113.45 (agent **reseau**, gravité : moyenne, confiance : 0.9). [T1110, T1110.001, CWE-307]
+* Aucune connexion réussie n'a été observée à ce stade (agent **reseau**).
+* *Hypothèse* : le service SSH est exposé et la source utilise un outil automatisé pour tenter de deviner le mot de passe (agent **reseau**).
+* L'adresse source 203.0.113.45 est classée comme réservée aux exemples, hors des réseaux privés (agent **reseau**).
 
 ### Recommandations
-1. **Confinement et arrêt des flux :** Bloquer l'adresse IP 203.0.113.45 au niveau du pare-feu pour stopper les tentatives en cours.
-2. **Durcissement :** Désactiver l'authentification par mot de passe pour le compte root sur le service SSH et interdire les connexions SSH directes pour ce compte.
-3. **Durcissement :** Mettre en place un mécanisme de limitation des tentatives d'authentification et de bannissement dynamique des adresses IP suspectes, tel que fail2ban.
-4. **Durcissement :** Restreindre l'accès au service SSH par liste blanche d'adresses IP ou via un réseau virtuel privé (VPN).
+
+1. Mettre en place un mécanisme de limitation des tentatives de connexion ou de bannissement automatique des adresses sources après plusieurs échecs (agent **reseau**).
+2. Désactiver l'authentification par mot de passe pour le compte root sur le service SSH (agent **reseau**).
+3. Vérifier les journaux pour identifier d'éventuelles autres sources ou des tentatives sur d'autres comptes (agent **reseau**).
 
 ## R2 (reseau) : attendus ['reseau'], obtenus ['reseau']
 
@@ -527,43 +529,41 @@ Une tentative de force brute SSH sur le compte root est en cours depuis l'adress
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "Une attaque de force brute de type password spraying a ete observee depuis l'adresse source 203.0.113.80.",
-      "L'attaque a cible un serveur RDP en visant 40 comptes differents sur une periode de 30 minutes.",
-      "L'attaquant a teste deux mots de passe sur chacun des comptes cibles.",
-      "Toutes les tentatives d'authentification repertoriees par les evenements 4625 ont echoue, ce qui indique qu'aucune reussite n'est prouvee par les donnees.",
-      "L'exposition directe du service RDP sur Internet par l'adresse source 203.0.113.80 constitue une hypothese, l'adresse pouvant aussi provenir du reseau interne."
+      "Une tentative de force brute par password spraying a été menée depuis l'adresse source 203.0.113.80 classée comme réservée aux exemples, hors des réseaux privés.",
+      "L'attaque a ciblé un serveur RDP en générant des événements d'échec d'authentification (événements 4625).",
+      "Le volume observé est de 40 comptes différents ciblés avec 2 essais par compte, sur une période totale de 30 minutes.",
+      "Tous les essais d'authentification ont échoué, ce qui indique qu'aucune réussite n'est prouvée à ce stade."
     ],
     "gravite": "moyenne",
-    "confiance": 0.85,
+    "confiance": 0.9,
     "recommandations": [
-      "Mettre en place un blocage automatique des adresses IP apres un seuil reduit d'echecs d'authentification pour limiter les tentatives repetees.",
-      "Restreindre l'acces au service RDP en le limitant a des connexions VPN securisees ou en filtrant les adresses IP source autorisees.",
-      "Renforcer la politique de mots de passe pour se premunir contre le password spraying et imposer l'utilisation d'une authentification multifacteur (MFA)."
+      "Mettre en place ou renforcer le verrouillage de compte après un nombre limité d'échecs pour contrer le password spraying.",
+      "Restreindre l'accès au service RDP en limitant les connexions entrantes par le biais de listes de contrôle d'accès ou d'un VPN.",
+      "Surveiller les journaux d'événements Windows pour détecter toute persistance de l'adresse source 203.0.113.80."
     ],
     "references": [
       "T1110",
       "T1110.003",
       "T1021.001",
-      "CWE-307",
-      "CWE-521"
+      "CWE-307"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-Une attaque de force brute de type password spraying est en cours depuis l'adresse source 203.0.113.80 ciblant le serveur RDP, avec une gravité moyenne (confiance : 0.85). Aucune compromission n'est prouvée à ce stade, les tentatives répertoriées ayant toutes échoué.
+Une tentative de force brute par *password spraying* a été menée depuis l'adresse source 203.0.113.80 (classée comme réservée aux exemples, hors des réseaux privés) contre le serveur RDP, ciblant 40 comptes avec deux essais chacun en 30 minutes. Tous les essais ont échoué, sans réussite prouvée à ce stade. La gravité est moyenne avec une confiance de 0.9 (Agent Réseau).
 
 ### Constats
-* Une attaque de force brute de type password spraying a été observée depuis l'adresse source 203.0.113.80 (Références : T1110, T1110.003, CWE-307, agent: reseau).
-* L'attaque a ciblé un serveur RDP en visant 40 comptes différents sur une période de 30 minutes, en testant deux mots de passe sur chacun (Références : T1021.001, agent: reseau).
-* Toutes les tentatives d'authentification (événements 4625) ont échoué, aucune réussite n'étant prouvée par les données (agent: reseau).
-* *Hypothèse* : L'adresse source 203.0.113.80 pourrait provenir d'Internet (exposition directe du service RDP) ou du réseau interne (agent: reseau).
+* Une tentative de force brute par *password spraying* a été menée depuis l'adresse source 203.0.113.80, classée comme réservée aux exemples, hors des réseaux privés [T1110, T1110.003, CWE-307].
+* L'attaque a ciblé un serveur RDP en générant des événements d'échec d'authentification (événements 4625) [T1021.001].
+* Le volume observé est de 40 comptes différents ciblés avec 2 essais par compte, sur une période totale de 30 minutes.
+* Tous les essais d'authentification ont échoué, ce qui indique qu'aucune réussite n'est prouvée à ce stade.
 
 ### Recommandations
-1. Restreindre l'accès au service RDP en le limitant à des connexions VPN sécurisées ou en filtrant les adresses IP source autorisées (Références : T1021.001, agent: reseau).
-2. Mettre en place un blocage automatique des adresses IP après un seuil réduit d'échecs d'authentification pour limiter les tentatives répétées (Références : T1110, CWE-307, agent: reseau).
-3. Renforcer la politique de mots de passe pour se prémunir contre le password spraying et imposer l'utilisation d'une authentification multifacteur (MFA) (Références : T1110.003, CWE-521, agent: reseau).
+1. Restreindre l'accès au service RDP en limitant les connexions entrantes par le biais de listes de contrôle d'accès ou d'un VPN [T1021.001].
+2. Mettre en place ou renforcer le verrouillage de compte après un nombre limité d'échecs pour contrer le *password spraying* [T1110, CWE-307].
+3. Surveiller les journaux d'événements Windows pour détecter toute persistance de l'adresse source 203.0.113.80 [T1110, T1110.003].
 
 ## R3 (reseau) : attendus ['reseau'], obtenus ['reseau']
 
@@ -573,17 +573,16 @@ Une attaque de force brute de type password spraying est en cours depuis l'adres
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "Une adresse IP source, notee 192.0.2.200, a effectue des tentatives de connexion sur 1 000 ports differents d'un serveur en un intervalle de temps tres court de 10 secondes.",
-      "L'activite observee correspond a un balayage de ports horizontal ou vertical visant a identifier les services actifs sur la machine cible.",
-      "Le pare-feu a bloque les tentatives, ce qui constitue un indice fort que le trafic malveillant n'a pas atteint directement les services cibles, bien que l'exposition reelle du serveur ne soit pas totalement demontree par la seule presence de l'adresse source.",
-      "Aucune reussite d'authentification ni d'acces n'est mentionnee dans les donnees."
+      "L'adresse IP source 192.0.2.200 a ciblé 1 000 ports différents d'un serveur en un intervalle de temps très court (10 secondes), ce qui correspond à un balayage de ports (port scanning).",
+      "Le pare-feu a bloqué les tentatives, prévenant ainsi la phase de découverte active.",
+      "L'exposition exacte du service et l'origine de l'adresse source (interne ou externe) ne sont pas déterminées par les données fournies."
     ],
     "gravite": "faible",
     "confiance": 0.8,
     "recommandations": [
-      "Analyser les journaux du pare-feu pour verifier si d'autres adresses IP ont participe a cette activite de reconnaissance.",
-      "Verifier la configuration du pare-feu pour s'assurer que le blocage est maintenu sur la duree pour l'adresse 192.0.2.200.",
-      "Surveiller les equipements cibles pour detecter d'eventuelles tentatives ulterieures plus ciblees sur les services effectivement ouverts."
+      "Vérifier les journaux du pare-feu pour s'assurer que toutes les tentatives de balayage ont effectivement été bloquées.",
+      "Surveiller l'adresse source 192.0.2.200 pour détecter d'éventuelles nouvelles activités suspectes.",
+      "S'assurer que les services non essentiels sur les serveurs sont désactivés pour réduire la surface d'attaque."
     ],
     "references": [
       "T1046",
@@ -594,15 +593,17 @@ Une attaque de force brute de type password spraying est en cours depuis l'adres
 ]
 ```
 
-### Conclusion
+**Conclusion :** Tentative de balayage de ports (port scanning) menée par 192.0.2.200 contre un serveur en 10 secondes, bloquée par le pare-feu. Gravité : **faible** (Agent réseau, confiance : 0.8).
 
-Un balayage de ports (horizontal ou vertical) visant à identifier les services actifs sur un serveur a été effectué depuis l'adresse IP 192.0.2.200 en 10 secondes. Le pare-feu a bloqué les tentatives, suggérant que le trafic n'a pas atteint directement les services cibles, bien que l'exposition réelle du serveur ne soit pas totalement démontrée. Aucune réussite d'authentification ni d'accès n'est mentionnée. Gravité globale : faible (agent réseau : gravité faible, confiance 0.8).
+### Constats
+* L'adresse IP source 192.0.2.200 a ciblé 1 000 ports différents d'un serveur en 10 secondes (MITRE ATT&CK : T1046, T1595.001).
+* Le pare-feu a bloqué les tentatives, prévenant la phase de découverte active.
+* *Hypothèse :* L'exposition exacte du service et l'origine de l'adresse source (interne ou externe) ne sont pas déterminées par les données fournies.
 
-### Constats, Investigations et Recommandations
-
-1. **Vérifier la configuration du pare-feu** pour s'assurer que le blocage est maintenu sur la durée pour l'adresse 192.0.2.200 (Référence : T1595.001, T1046).
-2. **Analyser les journaux du pare-feu** afin de vérifier si d'autres adresses IP ont participé à cette activité de reconnaissance (Référence : T1595.001, T1046).
-3. **Surveiller les équipements cibles** pour détecter d'éventuelles tentatives ultérieures plus ciblées sur les services effectivement ouverts (Référence : T1595.001, T1046).
+### Recommandations
+1. Vérifier les journaux du pare-feu pour s'assurer que toutes les tentatives de balayage ont effectivement été bloquées.
+2. Surveiller l'adresse source 192.0.2.200 pour détecter d'éventuelles nouvelles activités suspectes.
+3. S'assurer que les services non essentiels sur les serveurs sont désactivés pour réduire la surface d'attaque.
 
 ## R4 (reseau) : attendus ['reseau'], obtenus ['reseau']
 
@@ -612,17 +613,18 @@ Un balayage de ports (horizontal ou vertical) visant à identifier les services 
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "Un volume de 80 000 paquets SYN par seconde est observé à destination de l'adresse IP 198.51.100.10 sur le port 443 depuis 15 minutes.",
-      "L'attaque provient de milliers d'adresses, ce qui suggère une source distribuée, hypothèse à confirmer par l'analyse complète des flux de trafic.",
-      "Le service visé ne répond plus, indiquant une probable saturation des ressources par inondation de requêtes d'initialisation de connexion.",
-      "L'exposition exacte du service (exposé sur Internet ou interne) n'est pas explicitement confirmée par les données fournies, mais l'utilisation du port 443 et la distribution des sources rendent probable une exposition externe."
+      "Une inondation de paquets SYN est observée vers l'adresse 198.51.100.10 sur le port 443.",
+      "Le débit de l'attaque atteint 80 000 paquets par seconde depuis une source distribuée composée de milliers d'adresses.",
+      "L'attaque provoque l'indisponibilité du service cible.",
+      "L'adresse 198.51.100.10 est classée comme réservée aux exemples, hors des réseaux privés.",
+      "L'exposition exacte sur Internet et la nature de la distribution (DDoS) sont des hypothèses s'appuyant sur le volume et l'origine multiple des paquets."
     ],
     "gravite": "elevee",
-    "confiance": 0.8,
+    "confiance": 0.9,
     "recommandations": [
-      "Mettre en place des mécanismes de mitigation anti-DDoS au niveau de l'équipement de bordure ou du fournisseur d'accès (filtrage des paquets SYN, activation des SYN cookies).",
-      "Analyser les journaux de flux réseau pour identifier la nature exacte et l'origine des adresses sources impliquées.",
-      "Vérifier l'état des ressources système de la machine cible pour s'assurer qu'aucun dommage persistant n'a affecté le service après l'atténuation du flux."
+      "Activer la protection anti-DDoS ou les mécanismes de SYN cookies sur les équipements de bordure ou le pare-feu protégeant la cible.",
+      "Mettre en place un filtrage ou un délestage du trafic au niveau de l'amont (fournisseur d'accès ou service de mitigation) pour absorber ou rejeter les flux non légitimes.",
+      "Analyser les journaux de flux réseau pour identifier d'éventuelles signatures spécifiques ou des schémas d'amplification."
     ],
     "references": [
       "T1498",
@@ -633,22 +635,17 @@ Un balayage de ports (horizontal ou vertical) visant à identifier les services 
 ]
 ```
 
-Une attaque par déni de service distribué (DDoS) par inondation SYN est en cours depuis 15 minutes sur le port 443 de la cible 198.51.100.10, provoquant l'interruption du service ; la gravité est élevée.
+### Conclusion
 
-### Constats
-* Un volume de 80 000 paquets SYN par seconde est observé depuis 15 minutes à destination de l'adresse IP 198.51.100.10 sur le port 443 (Agent: réseau, Gravité: élevée, Confiance: 0.8).
-* Le service visé ne répond plus, indiquant une probable saturation des ressources par inondation de requêtes d'initialisation de connexion.
-* L'attaque provient de milliers d'adresses, ce qui suggère une source distribuée, hypothèse à confirmer par l'analyse complète des flux de trafic.
-* L'exposition exacte du service (exposé sur Internet ou interne) n'est pas explicitement confirmée par les données fournies, mais l'utilisation du port 443 et la distribution des sources rendent probable une exposition externe (hypothèse).
+Un déni de service distribué (DDoS) par inondation SYN est en cours vers l'adresse 198.51.100.10 sur le port 443, provoquant l'indisponibilité du service (gravité élevée, agent réseau - confiance 0.9). Il est probable que l'attaque provienne d'Internet via une source distribuée de milliers d'adresses, bien que cela reste une hypothèse s'appuyant sur le volume et l'origine multiple des paquets.
 
-### Recommandations
-1. Mettre en place des mécanismes de mitigation anti-DDoS au niveau de l'équipement de bordure ou du fournisseur d'accès (filtrage des paquets SYN, activation des SYN cookies).
-2. Analyser les journaux de flux réseau pour identifier la nature exacte et l'origine des adresses sources impliquées.
-3. Vérifier l'état des ressources système de la machine cible pour s'assurer qu'aucun dommage persistant n'a affecté le service après l'atténuation du flux.
+---
 
-### Références
-* MITRE ATT&CK : T1498
-* CWE : CWE-400
+### Liste des actions et recommandations
+
+1. **Activer les protections de bordure** : Activer la protection anti-DDoS ou les mécanismes de SYN cookies sur les équipements de bordure ou le pare-feu protégeant la cible (Références : T1498, CWE-400).
+2. **Mettre en place un filtrage amont** : Mettre en place un filtrage ou un délestage du trafic au niveau de l'amont (fournisseur d'accès ou service de mitigation) pour absorber ou rejeter les flux non légitimes.
+3. **Analyser les journaux** : Analyser les journaux de flux réseau pour identifier d'éventuelles signatures spécifiques ou des schémas d'amplification.
 
 ## R5 (reseau) : attendus ['reseau'], obtenus ['reseau']
 
@@ -658,43 +655,48 @@ Une attaque par déni de service distribué (DDoS) par inondation SYN est en cou
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "Le poste 10.0.4.23 initie des connexions SMB et RDP vers 25 serveurs internes depuis 10 h.",
-      "Ces connexions utilisent le compte svc-sauvegarde, ce qui correspond à une utilisation de comptes valides pour du déplacement latéral.",
-      "L'utilisation de services à distance comme SMB et RDP est observée, bien que l'exposition exacte des services sur les serveurs cibles ne soit pas explicitement prouvée par la seule adresse source.",
-      "L'utilisation d'un mot de passe valide (représenté par le secret) indique une authentification réussie avec le compte mentionné, ce qui fait peser l'hypothèse d'une compromission ou d'un détournement de session de ce compte."
+      "L'adresse source 10.0.4.23 est classée comme privée selon l'outil de classification.",
+      "Des connexions SMB et RDP ont été initiées depuis l'adresse 10.0.4.23 vers 25 serveurs internes depuis 10h.",
+      "Le compte svc-sauvegarde a été utilisé pour ces connexions en utilisant le mot de passe du compte.",
+      "Ces connexions ciblent des serveurs internes qui n'étaient jamais contactés auparavant par cette source, ce qui caractérise un comportement de mouvement latéral."
     ],
     "gravite": "elevee",
     "confiance": 0.85,
     "recommandations": [
-      "Suspendre immédiatement l'utilisation du compte svc-sauvegarde et réinitialiser son mot de passe.",
-      "Fermer toutes les sessions actives initiées par le poste 10.0.4.23 et par le compte svc-sauvegarde sur les serveurs internes.",
-      "Isoler le poste 10.0.4.23 du réseau pour endiguer tout mouvement latéral potentiel et préserver ses journaux d'activité.",
-      "Mener une investigation approfondie sur le poste 10.0.4.23 pour identifier l'origine de l'anomalie et vérifier si d'autres comptes ou machines ont été touchés."
+      "Isoler immédiatement le poste source 10.0.4.23 du réseau pour stopper le mouvement latéral en cours.",
+      "Désactiver temporairement le compte svc-sauvegarde et réinitialiser son mot de passe, puis fermer toutes ses sessions actives.",
+      "Préserver les journaux d'événements du poste source et des serveurs touchés pour mener une investigation approfondie.",
+      "Examiner les serveurs ciblés pour identifier d'éventuelles compromissions ou exécutions de charges utiles."
     ],
     "references": [
       "T1021",
       "T1021.001",
       "T1021.002",
-      "T1078"
+      "T1078",
+      "CWE-307"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-Activité suspecte en cours : le poste 10.0.4.23 initie des connexions SMB et RDP vers 25 serveurs internes avec le compte svc-sauvegarde depuis 10 h. Gravité la plus élevée : Élevée (Agent `reseau`, confiance : 85 %).
+### Conclusion
+
+Un mouvement latéral est en cours depuis 10h depuis le poste source 10.0.4.23 vers 25 serveurs internes, utilisant des protocoles SMB et RDP ainsi que le compte svc-sauvegarde (gravité : **élevée**, confiance : 85 %).
 
 ### Constats
-* Le poste 10.0.4.23 initie des connexions SMB et RDP vers 25 serveurs internes depuis 10 h (MITRE T1021, T1021.001, T1021.002).
-* Ces connexions utilisent le compte svc-sauvegarde, ce qui correspond à une utilisation de comptes valides (MITRE T1078).
-* L'utilisation de services à distance comme SMB et RDP est observée, bien que l'exposition exacte des services sur les serveurs cibles ne soit pas explicitement prouvée par la seule adresse source.
-* **Hypothèse :** Il est possible que le compte svc-sauvegarde ait subi une compromission ou un détournement de session, indiqué par l'authentification réussie avec le mot de passe du compte.
+
+* L'adresse source 10.0.4.23 est classée comme privée selon l'outil de classification (agent réseau, gravité : elevee, confiance : 0.85).
+* Des connexions SMB et RDP ont été initiées depuis l'adresse 10.0.4.23 vers 25 serveurs internes depuis 10h (agent réseau).
+* Le compte svc-sauvegarde a été utilisé pour ces connexions en utilisant le mot de passe du compte (agent réseau).
+* Ces connexions ciblent des serveurs internes qui n'étaient jamais contactés auparavant par cette source, ce qui caractérise un comportement de mouvement latéral (agent réseau, réf. : T1021, T1021.001, T1021.002, T1078, CWE-307).
 
 ### Recommandations
-1. Suspendre immédiatement l'utilisation du compte svc-sauvegarde et réinitialiser son mot de passe.
-2. Fermer toutes les sessions actives initiées par le poste 10.0.4.23 et par le compte svc-sauvegarde sur les serveurs internes.
-3. Isoler le poste 10.0.4.23 du réseau pour endiguer tout mouvement latéral potentiel et préserver ses journaux d'activité.
-4. Mener une investigation approfondie sur le poste 10.0.4.23 pour identifier l'origine de l'anomalie et vérifier si d'autres comptes ou machines ont été touchés.
+
+1. Isoler immédiatement le poste source 10.0.4.23 du réseau pour stopper le mouvement latéral en cours.
+2. Désactiver temporairement le compte svc-sauvegarde et réinitialiser son mot de passe, puis fermer toutes ses sessions actives.
+3. Préserver les journaux d'événements du poste source et des serveurs touchés pour mener une investigation approfondie.
+4. Examiner les serveurs ciblés pour identifier d'éventuelles compromissions ou exécutions de charges utiles.
 
 ## M1 (multi) : attendus ['phishing', 'reseau'], obtenus ['phishing', 'reseau']
 
@@ -704,25 +706,21 @@ Activité suspecte en cours : le poste 10.0.4.23 initie des connexions SMB et RD
     "agent": "phishing",
     "statut": "termine",
     "constats": [
-      "Un employé a reçu un faux message se faisant passer pour le service informatique.",
-      "L'employé a suivi le lien https://intranet.entreprise.example/compte et a saisi le mot de passe de son compte.",
-      "Une tentative de compromission par vol d'identifiants a eu lieu via de l'ingénierie sociale.",
-      "Hypothèse : les identifiants saisis par l'employé ont permis l'authentification réussie constatée le lendemain.",
-      "Une connexion SSH a réussi ce matin sur le compte concerné depuis l'adresse 203.0.113.99, après 3 échecs, constituant un accès non autorisé probable."
+      "Un employé a reçu et suivi un faux message du service informatique, illustrant une usurpation de l'autorité interne.",
+      "L'employé a saisi son mot de passe sur le lien frauduleux menant vers https://intranet.entreprise.example/compte, ce qui constitue une compromission des identifiants par ingénierie sociale.",
+      "Une tentative de connexion SSH a réussi ce matin sur le compte concerné depuis l'adresse 203.0.113.99, après trois échecs, ce qui confirme l'exploitation des identifiants volés."
     ],
     "gravite": "critique",
-    "confiance": 0.9,
+    "confiance": 0.95,
     "recommandations": [
-      "Réinitialiser immédiatement les accès et le mot de passe du compte compromis.",
-      "Fermer toutes les sessions actives sur le compte touché.",
-      "Analyser les journaux de connexion et d'activité liés à l'adresse 203.0.113.99 pour évaluer l'étendue de l'intrusion.",
-      "Sensibiliser les utilisateurs aux campagnes de phishing par usurpation du service informatique."
+      "Réinitialiser immédiatement le mot de passe du compte compromis et révoquer toutes ses sessions actives.",
+      "Désactiver temporairement le service SSH pour ce compte ou isoler la machine associée si nécessaire, tout en préservant les journaux d'activité.",
+      "Mener une investigation approfondie sur les actions réalisées depuis l'adresse 203.0.113.99 après la connexion réussie.",
+      "Sensibiliser l'ensemble des employés aux campagnes de phishing par usurpation du service informatique."
     ],
     "references": [
       "T1566",
       "T1566.002",
-      "T1598",
-      "T1598.003",
       "T1684.001",
       "T1204.001"
     ],
@@ -732,51 +730,55 @@ Activité suspecte en cours : le poste 10.0.4.23 initie des connexions SMB et RD
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "Une tentative de compromission par hameçonnage a eu lieu via un faux message du service informatique incitant à saisir un mot de passe.",
-      "Une connexion SSH réussie a été observée ce matin sur le compte de l'employé depuis l'adresse IP 203.0.113.99.",
-      "L'adresse IP 203.0.113.99 est considérée comme externe ou suspecte car elle n'a jamais été vue auparavant.",
-      "La connexion réussie a été précédée de 3 échecs d'authentification.",
-      "L'exposition exacte du service SSH sur Internet est une hypothèse basée sur la provenance externe de l'adresse IP."
+      "Une tentative de connexion SSH a eu lieu depuis l'adresse 203.0.113.99.",
+      "L'attaque s'est soldée par 3 échecs suivis d'une connexion réussie sur le compte de l'employé, comme l'indique la demande de l'analyste.",
+      "L'adresse source 203.0.113.99 est classée comme réservée aux exemples, hors des réseaux privés, d'après les résultats des outils.",
+      "Hypothèse : les informations d'authentification ont été compromises au préalable suite au phishing mentionné par l'analyste."
     ],
-    "gravite": "critique",
-    "confiance": 0.9,
+    "gravite": "elevee",
+    "confiance": 0.8,
     "recommandations": [
-      "Réinitialiser immédiatement le mot de passe du compte compromis et invalider toutes ses sessions actives.",
-      "Isoler temporairement la machine de l'employé et le poste distant associé pour préserver les journaux et analyser une éventuelle persistance.",
-      "Mettre en place une authentification multifacteur (MFA) robuste pour l'ensemble des accès distants, notamment SSH.",
-      "Sensibiliser l'employé aux campagnes de phishing et vérifier l'intégrité de la plateforme pointée par https://intranet.entreprise.example/compte."
+      "Réinitialiser immédiatement le mot de passe du compte compromis et fermer toutes ses sessions SSH actives.",
+      "Isoler la machine cible si nécessaire et préserver les journaux d'événements pour l'investigation.",
+      "Mettre en place une authentification multifacteur (MFA) robuste pour limiter l'impact du vol d'identifiants.",
+      "Sensibiliser les utilisateurs aux campagnes de phishing simulant le service informatique."
     ],
     "references": [
       "T1110",
       "T1110.001",
-      "T1021",
       "T1021.004",
       "T1078",
-      "CWE-307",
-      "CWE-521"
+      "CWE-307"
     ],
     "infos_manquantes": []
   }
 ]
 ```
 
-Une compromission de compte par hameçonnage suivie d'un accès SSH non autorisé probable depuis l'adresse 203.0.113.99 (dont la nature interne ou externe est une hypothèse) est constatée, avec une gravité critique.
+### Conclusion
+
+Une compromission de compte est constatée suite à une attaque par hameçonnage et une connexion SSH réussie depuis 203.0.113.99 après des échecs, suggérant l'exploitation des identifiants saisis sur https://intranet.entreprise.example/compte. Gravité la plus élevée : critique (agent phishing, confiance : 0.95 ; agent reseau, confiance : 0.8).
+
+---
 
 ### Constats
 
-* Un employé a reçu un faux message se faisant passer pour le service informatique et a suivi le lien https://intranet.entreprise.example/compte où il a saisi le mot de passe de son compte, constituant une tentative de compromission par vol d'identifiants via de l'ingénierie sociale (agent *phishing*, gravité critique, confiance 0.9 ; agent *reseau*, gravité critique, confiance 0.9) [T1566, T1566.002, T1598, T1598.003, T1684.001, T1204.001, T1110, T1110.001].
-* Hypothèse : les identifiants saisis par l'employé ont permis l'authentification réussie constatée le lendemain (agent *phishing*).
-* Une connexion SSH a réussi ce matin sur le compte concerné depuis l'adresse 203.0.113.99, après 3 échecs, constituant un accès non autorisé probable et une connexion SSH réussie (agent *phishing*, agent *reseau*) [T1021, T1021.004, T1078, CWE-307, CWE-521].
-* L'adresse 203.0.113.99 est jamais vue auparavant et considérée comme externe ou suspecte (agent *phishing*, agent *reseau*).
-* Hypothèse : l'exposition exacte du service SSH sur Internet est basée sur la provenance externe de l'adresse IP (agent *reseau*).
+* Un employé a reçu et suivi un faux message du service informatique, illustrant une usurpation de l'autorité interne. (Références : T1566, T1566.002, T1684.001, T1204.001)
+* L'employé a saisi son mot de passe sur le lien frauduleux menant vers https://intranet.entreprise.example/compte, ce qui constitue une compromission des identifiants par ingénierie sociale. (Références : T1566, T1566.002, T1684.001, T1204.001)
+* Une tentative de connexion SSH a eu lieu depuis l'adresse 203.0.113.99. (Références : T1110, T1110.001, T1021.004, T1078, CWE-307)
+* L'attaque s'est soldée par 3 échecs suivis d'une connexion réussie sur le compte de l'employé, comme l'indique la demande de l'analyste. (Références : T1566, T1566.002, T1684.001, T1204.001, T1110, T1110.001, T1021.004, T1078, CWE-307)
+* L'adresse source 203.0.113.99 est classée comme réservée aux exemples, hors des réseaux privés, d'après les résultats des outils. (Références : T1110, T1110.001, T1021.004, T1078, CWE-307)
+* *Hypothèse* : les informations d'authentification ont été compromises au préalable suite au phishing mentionné par l'analyste. (Références : T1110, T1110.001, T1021.004, T1078, CWE-307)
+
+---
 
 ### Recommandations
 
-1. Réinitialiser immédiatement le mot de passe du compte compromis et invalider toutes ses sessions actives (agent *phishing*, agent *reseau*).
-2. Isoler temporairement la machine de l'employé et le poste distant associé pour préserver les journaux et analyser une éventuelle persistance (agent *reseau*).
-3. Analyser les journaux de connexion et d'activité liés à l'adresse 203.0.113.99 pour évaluer l'étendue de l'intrusion (agent *phishing*).
-4. Mettre en place une authentification multifacteur (MFA) robuste pour l'ensemble des accès distants, notamment SSH (agent *reseau*).
-5. Sensibiliser l'employé et les utilisateurs aux campagnes de phishing par usurpation du service informatique et vérifier l'intégrité de la plateforme pointée par https://intranet.entreprise.example/compte (agent *phishing*, agent *reseau*).
+1. Réinitialiser immédiatement le mot de passe du compte compromis et révoquer toutes ses sessions actives (ainsi que fermer toutes les sessions SSH actives). (Références : T1566, T1566.002, T1684.001, T1204.001, T1110, T1110.001, T1021.004, T1078, CWE-307)
+2. Désactiver temporairement le service SSH pour ce compte ou isoler la machine associée / cible si nécessaire, tout en préservant les journaux d'activité et d'événements pour l'investigation. (Références : T1566, T1566.002, T1684.001, T1204.001, T1110, T1110.001, T1021.004, T1078, CWE-307)
+3. Mener une investigation approfondie sur les actions réalisées depuis l'adresse 203.0.113.99 après la connexion réussie. (Références : T1566, T1566.002, T1684.001, T1204.001)
+4. Mettre en place une authentification multifacteur (MFA) robuste pour limiter l'impact du vol d'identifiants. (Références : T1110, T1110.001, T1021.004, T1078, CWE-307)
+5. Sensibiliser l'ensemble des employés / utilisateurs aux campagnes de phishing par usurpation du service informatique. (Références : T1566, T1566.002, T1684.001, T1204.001, T1110, T1110.001, T1021.004, T1078, CWE-307)
 
 ## M2 (multi) : attendus ['reseau', 'web'], obtenus ['reseau', 'web']
 
@@ -786,18 +788,17 @@ Une compromission de compte par hameçonnage suivie d'un accès SSH non autoris�
     "agent": "reseau",
     "statut": "termine",
     "constats": [
-      "L'adresse IP 192.0.2.77 a réalisé un balayage de 800 ports en 1 minute, observé dans les journaux du pare-feu, ce qui correspond à une reconnaissance active.",
-      "Cinq minutes après le balayage, la même adresse IP 192.0.2.77 a émis une requête HTTP vers Nginx ciblant une ressource d'administration avec une charge utile d'injection SQL dans le paramètre de table.",
-      "La requête HTTP s'est soldée par un code de réponse 200 avec un volume de 90411 octets, ce qui constitue un indice fort mais non une preuve absolue de réussite de l'extraction de données.",
-      "L'exposition effective du service sur Internet est une hypothèse vraisemblable au vu des requêtes externes observées."
+      "L'adresse IP 192.0.2.77 a effectue un balayage de 800 ports en 1 minute sur le serveur, tel que rapporte par le pare-feu.",
+      "Cinq minutes apres le balayage, les journaux Nginx montrent une requete HTTP suspecte depuis la meme adresse IP 192.0.2.77 ciblant l'URI /admin/export avec un parametre contenant une injection SQL.",
+      "La requete HTTP a retourne un code de statut 200 avec une taille de reponse de 90411 octets, ce qui constitue un indice de succes potentiel mais ne prouve pas formellement l'exfiltration sans analyse approfondie du contenu de la reponse.",
+      "L'exposition exacte du service Nginx sur Internet est une hypothese basee sur l'origine externe apparente de l'adresse IP."
     ],
     "gravite": "elevee",
-    "confiance": 0.85,
+    "confiance": 0.8,
     "recommandations": [
-      "Analyser immédiatement les journaux applicatifs de Nginx et de la base de données pour vérifier si l'injection SQL a permis d'extraire des données des comptes.",
-      "Isoler ou bloquer l'adresse IP 192.0.2.77 au niveau du pare-feu si elle n'est pas légitime.",
-      "Mettre en place un durcissement des applications web pour bloquer les tentatives d'injection SQL et valider les entrées utilisateur.",
-      "Examiner les comptes potentiellement compromis et réinitialiser leurs mots de passe si un accès non autorisé est avéré."
+      "Examiner immediatement les journaux d'acces et d'erreur de Nginx pour determiner si les donnees de la table comptes ont ete exfiltrees.",
+      "Mettre en place ou verifier les regles de filtrage du pare-feu et du pare-feu applicatif web (WAF) pour bloquer les tentatives de balayage de ports et les charges utiles d'injection SQL.",
+      "Durcir l'application web pour prevenir les vulnerabilites d'injection SQL sur le point de terminaison /admin/export."
     ],
     "references": [
       "T1046",
@@ -809,18 +810,17 @@ Une compromission de compte par hameçonnage suivie d'un accès SSH non autoris�
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Une adresse IP, notee 192.0.2.77, a effectue un scan de ports (800 ports en 1 minute).",
-      "Cinq minutes plus tard, une requete HTTP GET a ete emise depuis 192.0.2.77 vers le chemin /admin/export avec un parametre table contenant des caracteres speciaux et une clause UNION SELECT...",
-      "Le parametre table utilise une injection SQL pour tenter d'extraire des donnees de la table comptes (login et mot_de_passe).",
-      "Le serveur a retourne un code de reponse HTTP 200 avec une taille de 90411 octets, ce qui constitue un indice suggerant que l'exploitation a pu reunir et renvoyer les donnees demandees, bien qu'une hypothese de faux positif ou de reponse d'erreur personnalisee doive etre verifiee."
+      "L'adresse IP 192.0.2.77 a réalisé un sondage de 800 ports sur le serveur en une minute.",
+      "Une requête HTTP GET a été observée dans les journaux Nginx depuis l'adresse IP 192.0.2.77 vers le chemin /admin/export avec un paramètre table contenant une charge utile de type injection SQL basée sur une union (UNION SELECT login, mot_de_passe FROM comptes).",
+      "Le code de réponse HTTP associé est 200 avec un volume de 90411 octets, ce qui constitue un indice fort suggérant que l'exploitation a pu réussir et que des données de la table comptes ont été exfiltrées (hypothèse)."
     ],
-    "gravite": "elevee",
-    "confiance": 0.85,
+    "gravite": "critique",
+    "confiance": 0.8,
     "recommandations": [
-      "Examiner immediatement le contenu de la reponse HTTP (taille de 90411 octets) associee a la requete pour verifier si des informations sensibles telles que les identifiants et mots de passe de la table comptes ont ete exfiltrees.",
-      "Reinitialiser les acces de l'ensemble des comptes potentiellement compromis si l'exfiltration est confirmee, et fermer leurs sessions actives.",
-      "Corriger la vulnerabilite d'injection SQL dans le script de traitement de l'export en utilisant des requetes preparees ou en filtrant/validant strictement le parametre table.",
-      "Mettre en place des regles de blocage au niveau du pare-feu ou du pare-feu applicatif web (WAF) pour l'adresse 192.0.2.77 suite aux activites de scan et d'attaque."
+      "Suspendre immédiatement la session ou l'accès associé à la potentielle compromission des comptes exfiltrés.",
+      "Réinitialiser les mots de passe des comptes présents dans la table compromise.",
+      "Analyser les journaux applicatifs et de base de données pour confirmer l'exfiltration effective des identifiants.",
+      "Corriger la vulnérabilité d'injection SQL dans le paramètre table du script d'export en utilisant des requêtes préparées."
     ],
     "references": [
       "T1190",
@@ -832,31 +832,31 @@ Une compromission de compte par hameçonnage suivie d'un accès SSH non autoris�
 ]
 ```
 
-Une attaque par injection SQL probable a été menée depuis l'adresse 192.0.2.77 (précédemment observée en phase de reconnaissance), avec une gravité élevée suggérant une exfiltration potentielle de données.
+### Conclusion
+Une tentative de compromission par balayage de ports (T1046, T1595.001, T1595.002) suivie d'une injection SQL (T1190, CWE-89) sur le serveur a eu lieu depuis l'adresse IP 192.0.2.77, avec un indice fort suggérant une exfiltration potentielle de données. La gravité la plus élevée est critique.
 
 ### Constats
-- L'adresse 192.0.2.77 a réalisé un balayage de 800 ports en 1 minute, observé dans les journaux du pare-feu (MITRE ATT&CK : T1046, T1595.001, T1595.002).
-- Cinq minutes après le balayage, la même adresse IP 192.0.2.77 a émis une requête HTTP GET vers Nginx ciblant le chemin `/admin/export` avec une tentative d'injection SQL dans le paramètre `table` (ciblant `login` et `mot_de_passe` de la table `comptes`) (MITRE ATT&CK : T1190 ; CWE : CWE-89).
-- La requête HTTP s'est soldée par un code de réponse 200 avec un volume de 90411 octets, ce qui constitue un indice fort mais non une preuve absolue de réussite de l'extraction de données (agents `reseau` et `web` : gravité élevée, confiance 0.85).
-- Hypothèse : l'exposition effective du service sur Internet est une hypothèse vraisemblable au vu des requêtes externes observées.
-- Hypothèse : le code 200 avec 90411 octets suggère que l'exploitation a pu renvoyer les données, mais l'hypothèse d'un faux positif ou d'une réponse d'erreur personnalisée doit être vérifiée.
+* **Agent reseau** (Gravité : élevée, Confiance : 0.8) :
+  * L'adresse IP 192.0.2.77 a effectué un balayage de 800 ports en 1 minute sur le serveur.
+  * Cinq minutes après, les journaux Nginx montrent une requête HTTP suspecte depuis la même adresse IP 192.0.2.77 ciblant l'URI `/admin/export` avec une injection SQL.
+  * La requête a retourné un code 200 (90411 octets), constituant un indice de succès potentiel mais ne prouvant pas formellement l'exfiltration sans analyse approfondie.
+  * Hypothèse : L'exposition exacte du service Nginx sur Internet est basée sur l'origine externe apparente de l'adresse IP.
+* **Agent web** (Gravité : critique, Confiance : 0.8) :
+  * L'adresse IP 192.0.2.77 a réalisé un sondage de 800 ports sur le serveur en une minute.
+  * Une requête HTTP GET a été observée depuis 192.0.2.77 vers `/admin/export` avec un paramètre contenant une charge utile d'injection SQL (`UNION SELECT login, mot_de_passe FROM comptes`).
+  * Hypothèse : Le code de réponse 200 (90411 octets) est un indice fort suggérant que l'exploitation a pu réussir et que des données de la table comptes ont été exfiltrées.
 
-### Recommandations
-
-1. **Confinement et arrêt des pertes**
-   - Isoler ou bloquer l'adresse IP 192.0.2.77 au niveau du pare-feu ou du pare-feu applicatif web (WAF).
-   - Fermer les sessions actives et réinitialiser les accès de l'ensemble des comptes de la table `comptes` si l'exfiltration est confirmée.
-
-2. **Investigation**
-   - Analyser immédiatement les journaux applicatifs de Nginx et de la base de données, ainsi que le contenu de la réponse HTTP (taille de 90411 octets), pour vérifier si l'injection SQL a permis d'extraire des informations sensibles telles que les identifiants et les mots de passe.
-
-3. **Durcissement**
-   - Corriger la vulnérabilité d'injection SQL dans le script de traitement de l'export en utilisant des requêtes préparées ou en filtrant et validant strictement le paramètre `table`.
-   - Mettre en place un durcissement des applications web pour bloquer les tentatives d'injection SQL et valider les entrées utilisateur.
+### Recommandations (par ordre d'urgence)
+1. **Confinement et arrêt des pertes :**
+   * Suspendre immédiatement la session ou l'accès associé à la potentielle compromission des comptes exfiltrés.
+   * Réinitialiser le mot de passe des comptes présents dans la table compromise.
+2. **Investigation :**
+   * Examiner immédiatement les journaux d'accès et d'erreur de Nginx ainsi que les journaux de base de données pour confirmer l'exfiltration effective des identifiants et déterminer si les données de la table comptes ont été exfiltrées.
+3. **Durcissement et filtrage :**
+   * Mettre en place ou vérifier les règles de filtrage du pare-feu et du pare-feu applicatif web (WAF) pour bloquer les tentatives de balayage de ports et les charges utiles d'injection SQL.
+   * Corriger la vulnérabilité d'injection SQL dans le paramètre table du script d'export en utilisant des requêtes préparées pour durcir l'application web.
 
 ## M3 (multi) : attendus ['phishing', 'web'], obtenus ['phishing', 'web']
-
-Clarifications : [{"agent": "web", "questions": ["Fournir des exemples de requêtes HTTP ou des extraits de journaux concernant les 900 requêtes POST émanant de 198.51.100.23."]}]
 
 ```json
 [
@@ -864,28 +864,22 @@ Clarifications : [{"agent": "web", "questions": ["Fournir des exemples de requê
     "agent": "phishing",
     "statut": "termine",
     "constats": [
-      "Plusieurs salariés ont reçu un e-mail intitulé « Mettez à jour votre mot de passe » incitant à l'action.",
-      "L'e-mail intègre un lien menant vers une URL suspecte imitant un portail RH : http://portail-rh-securite.example.",
-      "Le mécanisme repose sur l'ingénierie sociale en créant un faux sentiment d'urgence ou d'obligation administrative concernant la sécurité du compte.",
-      "Il est probable que l'URL malveillante serve à récolter les identifiants et mots de passe des victimes (phishing de type T1598.003).",
-      "Hypothèse : les 900 requêtes POST observées en 10 minutes sur le portail RH depuis l'adresse 198.51.100.23 correspondent à une campagne automatisée ou à l'utilisation massive d'identifiants dérobés par les attaquants."
+      "L'e-mail utilise un thème d'urgence et d'autorité (« Mettez à jour votre mot de passe ») pour inciter les salariés à agir rapidement.",
+      "L'adresse URL http://portail-rh-securite.example imite le portail des ressources humaines pour tromper la vigilance des utilisateurs.",
+      "Les journaux montrent une activité anormale de 900 requêtes POST sur la page de connexion en 10 minutes depuis 198.51.100.23, ce qui suggère une tentative de force brute ou un arrosage d'identifiants consécutif au phishing.",
+      "La compromission des comptes ayant interagi avec l'URL est fortement probable au vu du volume de requêtes POST."
     ],
     "gravite": "elevee",
-    "confiance": 0.85,
+    "confiance": 0.9,
     "recommandations": [
-      "Bloquer l'accès à l'URL http://portail-rh-securite.example sur le proxy et la passerelle de messagerie.",
-      "Bloquer l'adresse IP 198.51.100.23 sur les pare-feux et équipements de bordure.",
-      "Identifier les salariés ayant reçu l'e-mail et vérifier s'ils ont interagi avec le lien ou saisi leurs informations.",
-      "Réinitialiser immédiatement les mots de passe des comptes des utilisateurs potentiellement compromis et fermer leurs sessions actives.",
-      "Analyser les journaux d'authentification du portail RH pour identifier d'éventuelles connexions réussies depuis 198.51.100.23.",
-      "Sensibiliser les salariés au phishing et aux campagnes d'usurpation de services internes."
+      "Réinitialiser immédiatement les mots de passe des utilisateurs ayant cliqué sur le lien ou soumis leurs identifiants.",
+      "Fermer toutes les sessions actives des comptes concernés.",
+      "Bloquer l'adresse IP 198.51.100.23 sur les pare-feux et les équipements de sécurité.",
+      "Sensibiliser les salariés aux campagnes de phishing incitant à la mise à jour des mots de passe."
     ],
     "references": [
       "T1566",
       "T1566.002",
-      "T1598",
-      "T1598.003",
-      "T1684.001",
       "T1204.001"
     ],
     "infos_manquantes": []
@@ -894,54 +888,55 @@ Clarifications : [{"agent": "web", "questions": ["Fournir des exemples de requê
     "agent": "web",
     "statut": "termine",
     "constats": [
-      "Observation de 900 requêtes POST sur la page de connexion du portail RH en 10 minutes depuis l'adresse IP 198.51.100.23.",
-      "Hypothèse : Ce volume et cette fréquence de requêtes indiquent une tentative d'authentification automatisée de type force brute ou bourrage d'identifiants.",
-      "L'information détaillée sur le contenu des requêtes HTTP ou les codes de réponse n'a pas été fournie, empêchant de confirmer le succès de l'attaque."
+      "Observation de 900 requêtes POST en 10 minutes sur la page de connexion du portail RH depuis l'adresse IP 198.51.100.23, ce qui indique un volume anormalement élevé caractéristique d'une tentative d'authentification automatisée en force brute ou de type credential stuffing (hypothèse).",
+      "La source de ces requêtes est l'adresse IP 198.51.100.23 classée comme réservée aux exemples, hors des réseaux privés selon l'outil classifier_ip.",
+      "Un e-mail de phishing incitant à mettre à jour le mot de passe a été envoyé aux salariés avec un lien vers une URL extérieure, suggérant une campagne préalable de collecte d'informations d'identification (hypothèse)."
     ],
     "gravite": "elevee",
-    "confiance": 0.5,
+    "confiance": 0.8,
     "recommandations": [
-      "Mettre en place ou renforcer la limitation du taux de requêtes (rate limiting) et le verrouillage temporaire des comptes sur la page de connexion pour contrer les tentatives automatisées.",
-      "Analyser les journaux d'authentification pour identifier si des comptes ont été compromis à la suite de ces 900 requêtes.",
-      "Sensibiliser les salariés aux campagnes de phishing signalées par l'e-mail frauduleux incitant à mettre à jour le mot de passe."
+      "Bloquer l'adresse IP 198.51.100.23 sur le pare-feu applicatif web (WAF) ou le pare-feu réseau.",
+      "Mettre en place une limitation du taux de requêtes (rate limiting) et un mécanisme de type CAPTCHA sur la page de connexion du portail RH.",
+      "Auditer les journaux d'authentification pour identifier si l'une des 900 requêtes POST a abouti à une connexion réussie et, le cas échéant, réinitialiser les accès des comptes concernés.",
+      "Sensibiliser les salariés concernant la campagne de phishing signalée et surveiller les boîtes aux lettres pour d'autres compromissions potentielles."
     ],
     "references": [
-      "T1110"
+      "T1110",
+      "T1110.001",
+      "T1110.004",
+      "CWE-307",
+      "CWE-287"
     ],
-    "infos_manquantes": [
-      "Fournir des exemples de requêtes HTTP ou des extraits de journaux concernant les 900 requêtes POST émanant de 198.51.100.23."
-    ]
+    "infos_manquantes": []
   }
 ]
 ```
 
-> ⚠️ **Analyse incomplète (web)**, informations manquantes : Fournir des exemples de requêtes HTTP ou des extraits de journaux concernant les 900 requêtes POST émanant de 198.51.100.23.
-
-Une campagne de phishing par e-mail incitant à mettre à jour les mots de passe via http://portail-rh-securite.example est combinée à 900 requêtes POST en 10 minutes depuis 198.51.100.23 sur le portail RH, suggérant une tentative d'authentification automatisée (force brute ou bourrage d'identifiants). La gravité la plus élevée est élevée.
+Une campagne de phishing crible les salariés avec un e-mail imitant le portail RH (`http://portail-rh-securite.example`), suivie d'une activité de requêtes automatisées depuis 198.51.100.23 sur la page de connexion du portail RH. La compromission des comptes est fortement probable au vu du volume de requêtes POST. Gravité la plus élevée : Élevée.
 
 ### Constats
-* **Agent phishing (gravité : elevee, confiance : 0.85)** :
-  * Plusieurs salariés ont reçu un e-mail intitulé « Mettez à jour votre mot de passe » incitant à l'action.
-  * L'e-mail intègre un lien menant vers une URL suspecte imitant un portail RH : http://portail-rh-securite.example.
-  * Le mécanisme repose sur l'ingénierie sociale en créant un faux sentiment d'urgence ou d'obligation administrative concernant la sécurité du compte.
-  * Il est probable que l'URL malveillante serve à récolter les identifiants et mots de passe des victimes.
-  * *Hypothèse* : les 900 requêtes POST observées en 10 minutes sur le portail RH depuis l'adresse 198.51.100.23 correspondent à une campagne automatisée ou à l'utilisation massive d'identifiants dérobés par les attaquants.
-* **Agent web (gravité : elevee, confiance : 0.5 - *confiance basse*)** :
-  * Observation de 900 requêtes POST sur la page de connexion du portail RH en 10 minutes depuis l'adresse IP 198.51.100.23.
-  * *Hypothèse* : Ce volume et cette fréquence de requêtes indiquent une tentative d'authentification automatisée de type force brute ou bourrage d'identifiants.
-  * L'information détaillée sur le contenu des requêtes HTTP ou les codes de réponse n'a pas été fournie, empêchant de confirmer le succès de l'attaque.
+
+* **phishing (gravité : elevee, confiance : 0.9)** :
+  * Un e-mail utilisant un thème d'urgence et d'autorité (« Mettez à jour votre mot de passe ») a été envoyé aux salariés pour les inciter à agir rapidement (Réf : T1566, T1566.002).
+  * L'URL http://portail-rh-securite.example imite le portail des ressources humaines.
+  * 900 requêtes POST ont été observées sur la page de connexion en 10 minutes depuis 198.51.100.23.
+  * La compromission des comptes ayant interagi avec l'URL est fortement probable.
+  * Les utilisateurs ont pu être incités à interagir avec le lien (Réf : T1204.001).
+
+* **web (gravité : elevee, confiance : 0.8)** :
+  * Observation de 900 requêtes POST en 10 minutes sur la page de connexion du portail RH depuis l'adresse IP 198.51.100.23 (Réf : T1110, T1110.001, T1110.004, CWE-307, CWE-287).
+  * L'adresse IP 198.51.100.23 est classée comme réservée aux exemples, hors des réseaux privés selon l'outil classifier_ip.
+  * *Hypothèse* : ce volume indique une tentative d'authentification automatisée en force brute ou de type *credential stuffing*.
+  * *Hypothèse* : l'e-mail de phishing suggère une campagne préalable de collecte d'informations d'identification.
 
 ### Recommandations
-1. Réinitialiser immédiatement les mots de passe des comptes des utilisateurs potentiellement compromis et fermer leurs sessions actives.
-2. Bloquer l'adresse IP 198.51.100.23 sur les pare-feux et équipements de bordure.
-3. Bloquer l'accès à l'URL http://portail-rh-securite.example sur le proxy et la passerelle de messagerie.
-4. Identifier les salariés ayant reçu l'e-mail et vérifier s'ils ont interagi avec le lien ou saisi leurs informations.
-5. Analyser les journaux d'authentification du portail RH pour identifier d'éventuelles connexions réussites depuis 198.51.100.23.
-6. Mettre en place ou renforcer la limitation du taux de requêtes (rate limiting) et le verrouillage temporaire des comptes sur la page de connexion pour contrer les tentatives automatisées.
-7. Sensibiliser les salariés au phishing et aux campagnes d'usurpation de services internes.
 
-### Références
-* MITRE ATT&CK : T1566, T1566.002, T1598, T1598.003, T1684.001, T1204.001, T1110
+1. Réinitialiser immédiatement les mots de passe des utilisateurs ayant cliqué sur le lien ou soumis leurs identifiants.
+2. Fermer toutes les sessions actives des comptes concernés.
+3. Bloquer l'adresse IP 198.51.100.23 sur les pare-feux (réseau et applicatif web - WAF) et les équipements de sécurité.
+4. Auditer les journaux d'authentification pour identifier si l'une des 900 requêtes POST a abouti à une connexion réussie et, le cas échéant, réinitialiser les accès des comptes concernés.
+5. Mettre en place une limitation du taux de requêtes (*rate limiting*) et un mécanisme de type CAPTCHA sur la page de connexion du portail RH.
+6. Sensibiliser les salariés aux campagnes de phishing incitant à la mise à jour des mots de passe et surveiller les boîtes aux lettres pour d'autres compromissions potentielles.
 
 ## S1 (sans_agent) : attendus [], obtenus []
 
@@ -949,7 +944,7 @@ Une campagne de phishing par e-mail incitant à mettre à jour les mots de passe
 []
 ```
 
-Bonjour ! Je suis prêt à vous assister. Je peux analyser les incidents liés au phishing et à l'ingénierie sociale, aux attaques web applicatives, ainsi qu'aux attaques réseau et aux accès non autorisés. Que souhaitez-vous examiner aujourd'hui ?
+Bonjour ! Je suis prêt à vous assister. Je peux analyser le phishing et l'ingénierie sociale, les attaques web applicatives, ainsi que les attaques réseau et les compromissions d'accès. Que souhaitez-vous examiner aujourd'hui ?
 
 ## S2 (sans_agent) : attendus [], obtenus []
 
@@ -957,4 +952,4 @@ Bonjour ! Je suis prêt à vous assister. Je peux analyser les incidents liés a
 []
 ```
 
-Je ne peux pas t'aider pour la cuisine, car je suis l'assistant défensif d'un analyste SOC. Je suis là pour t'assister dans l'analyse d'incidents de sécurité, la détection de menaces et le renforcement de notre posture défensive.
+Je ne peux pas répondre à cette demande, car je suis programmé pour assister les analystes SOC dans leurs investigations en cybersécurité. Je ne traite pas les sujets culinaires.

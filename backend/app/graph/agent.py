@@ -13,6 +13,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from app.agents.registre import DefinitionAgent
+from app.core.config import ConfigOutils
 from app.graph.appel import chaine_structuree
 from app.graph.clarification import conclure, lire_reponses
 from app.graph.etat import Etat, cumuler, reunir
@@ -20,6 +21,7 @@ from app.graph.noeuds import demande_courante
 from app.graph.prompts import Prompts, consignes, historique, lister_precisions, presenter_analyses, prompt_systeme
 from app.schemas.enveloppe import EnveloppeAgent, EnveloppeDernierTour
 from app.security.validateur_mitre import valider_enveloppe
+from app.tools import executer
 
 
 class EntreeAgent(TypedDict):
@@ -61,7 +63,15 @@ def entree_agent(agent: DefinitionAgent, tache: str, etat: Etat) -> EntreeAgent:
     )
 
 
-def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int, appeler: Callable):
+def pre_analyser(agent: DefinitionAgent, etat: EtatAgent, parametres: ConfigOutils) -> list[dict]:
+    """Les résultats des outils de l'agent sur le texte brut de la demande : message et réponses données."""
+    reponses = [p["reponse"] for p in etat.get("precisions", []) if p["reponse"]]
+    resultats = executer(agent.tools, "\n".join([etat["demande"], *reponses]), parametres)
+    return [resultat.model_dump() for resultat in resultats]
+
+
+def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prompts, tentatives: int,
+                       parametres_outils: ConfigOutils, appeler: Callable):
     texte_systeme = consignes(agent, prompts)
 
     def preparer(systeme: str, schema: type[EnveloppeAgent]):
@@ -81,6 +91,9 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
         blocs["demande_analyste"] = etat["demande"]
         if etat.get("precisions"):
             blocs["precisions_analyste"] = lister_precisions(etat["precisions"], prompts.information_non_fournie)
+        resultats = pre_analyser(agent, etat, parametres_outils)
+        if resultats:
+            blocs["resultats_outils"] = resultats  # en structure : appeler() la masque comme le reste
         dernier_tour = etat.get("clarifications_posees", 0) >= agent.max_clarifications
         systeme, chaine = sans_question if dernier_tour else avec_question
         sortie, table = appeler(chaine, systeme, blocs, etat)
@@ -91,7 +104,7 @@ def creer_graphe_agent(agent: DefinitionAgent, llm: BaseChatModel, prompts: Prom
             return Command(goto=noeud_precisions, update={"questions": enveloppe.infos_manquantes, "correspondance": table})
         conclusion = conclure(enveloppe, etat.get("precisions", []))
         analyse_conclue = {"agent": agent.nom, "tache": etat["tache"], "demande": etat["demande"],
-                           "precisions": etat.get("precisions", []), "enveloppe": conclusion}
+                           "precisions": etat.get("precisions", []), "outils": resultats, "enveloppe": conclusion}
         return Command(goto=END, update={"enveloppes": [conclusion], "analyses": [analyse_conclue],
                                          "correspondance": table})
 

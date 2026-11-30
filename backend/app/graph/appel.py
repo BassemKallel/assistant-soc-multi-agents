@@ -12,6 +12,7 @@ from langchain_core.runnables import Runnable
 from pydantic import BaseModel, ValidationError
 
 from app.graph.prompts import baliser
+from app.schemas.outil import CHAMPS_ECRITS_PAR_LE_CODE
 from app.security.anti_injection import neutraliser
 from app.security.masquage import Regles, masquer_structure, parcourir, restaurer
 
@@ -33,7 +34,7 @@ def appeler(regles: Regles, llm: Runnable, systeme: SystemMessage, blocs: dict, 
     config : il ne porte aucune donnée de l'analyste.
     """
     connues = etat.get("correspondance", {})
-    masques, table = masquer_structure(blocs, etat["cle_masquage"], regles, connues)
+    masques, table = masquer_structure(blocs, etat["cle_masquage"], regles, connues, CHAMPS_ECRITS_PAR_LE_CODE)
     # Neutraliser chaque texte avant JSON : un saut de ligne y devient « \n » et cacherait la balise.
     contenu = baliser(**{nom: v if isinstance(v, str)
                          else json.dumps(parcourir(v, neutraliser), ensure_ascii=False, indent=2)

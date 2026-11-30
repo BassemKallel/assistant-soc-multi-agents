@@ -306,3 +306,21 @@ it('après un chargement raté, un nouveau clic sur la conversation réessaie', 
   expect(await screen.findByText('enfin chargée')).toBeTruthy()
   expect(screen.queryByRole('alert')).toBeNull()
 })
+
+it.each([
+  ['avec un outil', [{ outil: 'classifier_ip', statut: 'ok', donnees: {
+    adresses: [{ adresse: '10.0.4.23', categorie: 'privée' }], adresses_non_listees: 0 } }], 1],
+  ['sans la clé, comme une ancienne conversation', undefined, 0],
+])("le détail d'une analyse %s montre les vérifications faites par le code", async (_cas, outils, sections) => {
+  Object.assign(detail, {
+    messages: [{ role: 'analyste', contenu: 'd' }, { role: 'assistant', contenu: 'Synthèse ok' }],
+    analyses: [{ agent: 'reseau', tache: 'Analyser le log', demande: 'd', precisions: [], outils,
+      enveloppe: { agent: 'reseau', statut: 'termine', gravite: 'faible', confiance: 0.5, constats: ['c'],
+        recommandations: [], references: [], infos_manquantes: [] } }],
+  })
+  await ouvrir()
+  await userEvent.click(await screen.findByRole('button', { name: /Réseau/ }))
+
+  expect(screen.queryAllByText(/Vérifications des outils/)).toHaveLength(sections)
+  expect(screen.queryAllByText('10.0.4.23 : privée')).toHaveLength(sections)
+})

@@ -2,7 +2,7 @@
 
 import re
 
-# Les balises que les prompts désignent comme des données ; resultats_outils arrive avec les outils.
+# Les balises que les prompts désignent comme des données.
 BALISES = ("tache", "analyses_precedentes", "demande_analyste", "precisions_analyste", "historique", "enveloppes",
            "type_demande", "resultats_outils")
 # Entre le chevron et le nom : espaces, barres (dont pleine chasse) et caractères invisibles.

@@ -35,7 +35,8 @@ def construire_graphe(config: Config, registre: dict[str, DefinitionAgent], prom
 
     for agent in registre.values():
         llm = fabrique(agent.temperature if agent.temperature is not None else temperatures.agents, agent.modele)
-        graphe.add_node(f"agent_{agent.nom}", creer_graphe_agent(agent, llm, prompts, tentatives, appel))
+        graphe.add_node(f"agent_{agent.nom}",
+                        creer_graphe_agent(agent, llm, prompts, tentatives, config.outils, appel))
         graphe.add_edge(f"agent_{agent.nom}", "synthese")
 
     def aiguiller(etat: Etat):

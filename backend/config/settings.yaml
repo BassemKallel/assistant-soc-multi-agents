@@ -46,6 +46,8 @@ motifs_secrets:
   # Son début seul, avant « , » ou « ; » : mémorisé à part, et seul retenu dans un chemin HTTP.
   - '(?i)(?:password|passwd|pwd|mot de passe|token|secret|api[_-]?key)["'']?\s*[=:]\s*["'']?(?:(?:bearer|basic)\s+)?(?P<secret>[^\s&"''<>,;]{3,}[^\s&"''<>,;.:])'
 historique_routeur: 6 # nombre d'échanges transmis au routeur
+outils: # pré-analyse (ARCHITECTURE.md §14)
+  entrees_max: 50 # entrées par outil et par appel ; les entrées en trop sont écartées entières et comptées
 cors_origines:
   - http://localhost:5173
 niveau_logs: INFO

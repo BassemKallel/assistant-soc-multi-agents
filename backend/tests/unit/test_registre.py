@@ -22,7 +22,7 @@ def test_les_trois_agents_du_depot(charger_config):
     for agent in registre.values():
         assert 10 <= len(agent.mitre_autorises) <= 15, agent.nom
         assert agent.max_clarifications == 1
-        assert agent.tools == []
+        assert agent.tools == ["classifier_ip"], agent.nom
 
 
 def test_la_regle_de_partage_de_la_force_brute_est_lue_par_le_routeur(charger_config):
@@ -43,6 +43,8 @@ def test_un_nouveau_fichier_ajoute_un_agent(tmp_path, extension):
     ("contenu", "indice"),
     [
         (AGENT.replace("tools: []", "outils: []"), "outils"),
+        (AGENT.replace("tools: []", "tools: [classifier_ip, devine_tout]"), "devine_tout"),
+        (AGENT.replace("tools: []", "tools: [classifier_ip, classifier_ip]"), "deux fois"),
         (AGENT.replace("prompt: Analyse.\n", ""), "prompt"),
         (AGENT.replace("T1110", "T11"), "mitre_autorises"),
         (AGENT.replace("nom: essai", "nom: Agent Essai"), "nom"),

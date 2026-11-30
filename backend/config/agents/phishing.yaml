@@ -36,4 +36,4 @@ mitre_autorises:
   - {id: T1204.002, nom: "User Execution: Malicious File"}
   - {id: T1657, nom: "Financial Theft"}
 cwe_autorises: []
-tools: []
+tools: [classifier_ip]

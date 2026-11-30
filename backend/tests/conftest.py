@@ -12,7 +12,7 @@ from app.graph.prompts import Prompts
 def environnement_propre(monkeypatch):
     for nom in ("LLM__FOURNISSEUR", "GEMINI_API_KEY", "GROQ_API_KEY", "HISTORIQUE_ROUTEUR",
                 "DOMAINES_INTERNES", "MOTIFS_SECRETS", "MASQUAGE_ACTIF", "CHECKPOINTER", "TITRE_LONGUEUR_MAX",
-                "HOTES_AUTORISES", "CORS_ORIGINES", "NIVEAU_LOGS"):
+                "HOTES_AUTORISES", "CORS_ORIGINES", "NIVEAU_LOGS", "OUTILS", "OUTILS__ENTREES_MAX"):
         monkeypatch.delenv(nom, raising=False)
 
 

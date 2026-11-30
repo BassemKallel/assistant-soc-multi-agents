@@ -31,6 +31,10 @@ class ConfigLLM(BaseModel):
     tentatives_sortie: int = Field(ge=1)
 
 
+class ConfigOutils(BaseModel):
+    entrees_max: int = Field(ge=1)  # par outil et par appel : les entrées en trop sont écartées et comptées
+
+
 class Config(BaseSettings):
     model_config = SettingsConfigDict(
         yaml_file=BACKEND / "config" / "settings.yaml",
@@ -52,6 +56,7 @@ class Config(BaseSettings):
     domaines_internes: list[str]
     motifs_secrets: list[re.Pattern[str]]  # compilés au chargement : un motif invalide empêche le démarrage
     historique_routeur: int = Field(ge=0)
+    outils: ConfigOutils
     cors_origines: list[str]
     niveau_logs: Literal["DEBUG", "INFO", "WARNING", "ERROR"]
     gemini_api_key: SecretStr | None = None
