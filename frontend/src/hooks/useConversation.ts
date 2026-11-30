@@ -128,7 +128,7 @@ export function useConversation(adresse: string | null, visite: string, allerA: 
     if (!base) {
       setEnvoi(true)
       try {
-        base = vierge.current = { ...(await api.creer()), etat: 'terminee', messages: [], questions: [], analyses: [] }
+        base = vierge.current = { ...(await api.creer()), etat: 'terminee', messages: [], questions: [], analyses: [], secrets: [] }
       } catch (e) {
         if (affichee.current === origine) {
           setEnvoi(false)

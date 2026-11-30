@@ -9,5 +9,5 @@ export const analyse = (agent: string, demande: string, plus: Partial<Analyse['e
 
 export const detail = (plus: Partial<Detail> = {}): Detail => ({
   id: 'c', titre: 't', creee_le: '2026-11-29T10:00:00+00:00', etat: 'terminee',
-  messages: [{ role: 'analyste', contenu: 'd1' }], questions: [], analyses: [], ...plus,
+  messages: [{ role: 'analyste', contenu: 'd1' }], questions: [], analyses: [], secrets: [], ...plus,
 })

@@ -28,7 +28,7 @@ function fluxOuvert() {
 beforeEach(() => {
   // Comme dans Edge et Chrome récents : jsdom n'a pas cette méthode, et une promesse rendue par un effet plantait l'interface.
   Element.prototype.scrollIntoView = (() => Promise.resolve()) as never
-  detail = { ...C, etat: 'terminee', messages: [], questions: [], analyses: [] }
+  detail = { ...C, etat: 'terminee', messages: [], questions: [], analyses: [], secrets: [] }
   envois = []
   flux = {}
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
@@ -323,4 +323,19 @@ it.each([
 
   expect(screen.queryAllByText(/Vérifications des outils/)).toHaveLength(sections)
   expect(screen.queryAllByText('10.0.4.23 : privée')).toHaveLength(sections)
+})
+
+it('sous une réponse analysée, « Rapport PDF » ouvre le rapport dans un nouvel onglet', async () => {
+  Object.assign(detail, { analyses: [{ agent: 'reseau', tache: 't', demande: 'd', precisions: [],
+    enveloppe: { agent: 'reseau', statut: 'termine', gravite: 'faible', confiance: 0.5, constats: [], recommandations: [],
+      references: [], infos_manquantes: [] } }],
+    messages: [{ role: 'analyste', contenu: 'd' }, { role: 'assistant', contenu: 'r' },
+      { role: 'analyste', contenu: 'bonjour' }, { role: 'assistant', contenu: 'salut' }] })
+  await ouvrir()
+  await screen.findByText('salut')
+
+  const [lien, ...autres] = screen.getAllByRole('link', { name: 'Rapport PDF' })
+  expect(autres).toHaveLength(0)
+  expect([lien.getAttribute('href'), lien.getAttribute('target'), lien.getAttribute('rel')])
+    .toEqual(['/conversations/c1/rapport/1', '_blank', 'noopener'])
 })

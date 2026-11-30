@@ -124,6 +124,10 @@ def adresses_ip(texte: str) -> Iterator[tuple[int, int]]:
         yield debut, fin
 
 
+def _est_secret(marqueur: str) -> bool:
+    return marqueur.startswith("<SECRET_")
+
+
 def _marqueur(type_: str, valeur: str, cle: str) -> str:
     # shortcut: 24 bits, collision négligeable à l'échelle d'une conversation ; à allonger au-delà
     empreinte = hmac.new(cle.encode(), valeur.encode(), hashlib.sha256).hexdigest()[:6]
@@ -172,7 +176,7 @@ def masquer(texte: str, cle: str, regles: Regles, connues: dict[str, str] | None
     for marqueur, valeur in sorted((connues or {}).items(), key=lambda paire: -len(paire[1])):
         # Raccourci de vitesse : rien à chercher si chaque apparition est déjà masquée par une règle.
         if valeur in texte and texte.count(valeur) > deja_prises[valeur]:
-            protegees = [] if marqueur.startswith("<SECRET_") else chemins
+            protegees = [] if _est_secret(marqueur) else chemins
             prendre(_occurrences(valeur, texte), protegees, lambda d, f: marqueur)
     morceaux, table, position = [], {}, 0
     for debut, fin, marqueur in pris:
@@ -223,6 +227,11 @@ def masquer_structure(valeur, cle: str, regles: Regles, connues: dict[str, str] 
         return masque
 
     return parcourir(valeur, remplacer, intacts), table
+
+
+def secrets_reconnus(table: dict[str, str]) -> list[str]:
+    """Les valeurs que le masquage a reconnues comme des secrets dans une table de correspondance."""
+    return sorted({valeur for marqueur, valeur in table.items() if _est_secret(marqueur)})
 
 
 def restaurer(valeur, table: dict[str, str]):

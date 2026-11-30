@@ -2,10 +2,11 @@
 
 import { echangesDe, type Echange } from './echanges'
 import { cartesDe, demarrer, type Carte, type Vif } from './progression'
+import { aUnRapport } from './rapport'
 import type { Detail, Question } from './types'
 
 export interface Ecran {
-  echanges: (Echange & { cartes: Carte[] })[]
+  echanges: (Echange & { cartes: Carte[]; rapport: boolean })[]
   questions: Question[] // à poser maintenant
   attente: boolean // un traitement s'exécute sans que ses agents soient connus
   interruption: string | null // message à montrer avec « Relancer »
@@ -36,6 +37,7 @@ export function ecranDe(detail: Detail, vif: Vif | null, actif: boolean): Ecran 
     return {
       ...echange,
       reponse: echange.reponse ?? progression?.reponse ?? null,
+      rapport: aUnRapport(echange), // sur la réponse enregistrée, pas sur celle lue en direct
       cartes: cartesDe(echange.analyses, progression, dernier && !actif ? detail.questions : [], !!echange.reponse),
     }
   })

@@ -1,0 +1,31 @@
+/* « Document sobre » : la charte de l'application (police, couleurs, marque, gravité) sur fond blanc, avec des filets. */
+.rapport { max-width: 760px; margin: 0 auto; min-height: 100vh; padding: 28px 28px 40px; background: var(--panneau); }
+.rapport .entete { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
+.rapport h1 { font-size: 1.7em; font-weight: 500; letter-spacing: -.02em; margin-top: 18px; }
+.rapport h2 { color: var(--violet); font-size: 1.2em; font-weight: 600; margin: 0 0 6px; }
+/* « > » : le détail d'un agent est lui aussi une section, sans filet à lui. */
+.rapport > section { border-top: 1px solid var(--trait); padding: 16px 0; }
+.rapport header { padding-bottom: 16px; }
+.rapport footer { border-top: 1px solid var(--trait); padding-top: 14px; }
+.rapport .mention { color: var(--doux); font-size: .9em; }
+.rapport .saisi { white-space: pre-wrap; }
+.rapport .gravite { border-top: 1px solid var(--trait); padding-top: 16px; }
+.rapport .gravite:empty { display: none; }
+.rapport .gravite + section { border-top: 0; padding-top: 12px; }
+.rapport .detail { background: none; border-radius: 0; padding: 0; margin: 0; }
+.controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  background: var(--halo); border: 1px solid var(--trait); border-radius: 14px; padding: 12px 16px; margin-bottom: 24px; }
+.controles label { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.controles p { flex-basis: 100%; color: var(--doux); font-size: .9em; }
+
+/* Le logo et les formes de gravité sont des fonds, que l'impression omet par défaut. */
+.rapport .logo, .rapport .grav, .rapport .grav::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+@page { margin: 16mm; }
+@media print {
+  body { background: var(--panneau); }
+  .rapport { max-width: none; min-height: 0; padding: 0; }
+  .sans-impression { display: none; }
+  .rapport h1, .rapport h2, .rapport h3 { break-after: avoid; }
+  .rapport li, .rapport .grav { break-inside: avoid; }
+}
