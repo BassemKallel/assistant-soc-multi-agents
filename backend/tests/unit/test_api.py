@@ -545,3 +545,22 @@ def test_un_vrai_delai_du_client_gemini_est_classe_delai():
         serveur.shutdown()
 
     assert type_erreur(erreur.value) == "delai"
+
+
+def test_le_detail_rend_les_analyses_avec_les_precisions_meme_apres_une_pause(client):
+    faux = FauxLLM([ANALYSE], {"phishing": [besoin(QUESTION), {"constats": ["Lien suspect"]}]})
+    api = client(faux)
+    conversation = ouvrir(api)
+    chemin = f"/conversations/{conversation}"
+    assert api.get(chemin).json()["analyses"] == []
+    identifiant = envoyer(api, conversation, "Mail bizarre")[-1][1]["questions"][0]["id"]
+
+    assert [a["agent"] for a in api.get(chemin).json()["analyses"]] == ["reseau"]  # déjà conclue, pendant la pause
+    reprendre(api, conversation, {identifiant: ["Un lien joint"]})
+
+    analyses = {a["agent"]: a for a in api.get(chemin).json()["analyses"]}
+    assert set(analyses) == {"phishing", "reseau"}
+    phishing = analyses["phishing"]
+    assert (phishing["tache"], phishing["demande"]) == ("Analyser l'e-mail", "Mail bizarre")
+    assert phishing["precisions"] == [{"question": QUESTION, "reponse": "Un lien joint"}]
+    assert phishing["enveloppe"]["constats"] == ["Lien suspect"]

@@ -84,7 +84,8 @@ def _ajouter_les_routes(app: FastAPI, conversations: Conversations, traitements:
     def lire_conversation(conversation: Annotated[dict, Depends(existante)]) -> dict:
         instantane, etat = traitements.lire(conversation["id"])
         return {**conversation, "etat": etat, "messages": messages_de(instantane),
-                "questions": questions_en_attente(instantane, etat)}
+                "questions": questions_en_attente(instantane, etat),
+                "analyses": instantane.values.get("analyses", [])}
 
     _ajouter_les_flux(app, conversations, traitements, longueur_titre, existante)
 

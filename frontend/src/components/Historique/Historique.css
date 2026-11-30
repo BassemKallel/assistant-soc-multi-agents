@@ -1,0 +1,12 @@
+.cote { padding: 8px 14px 8px 8px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.marque { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.15em; }
+.logo { width: 28px; height: 28px; border-radius: 9px; background: radial-gradient(circle at 30% 30%, #e9deff, var(--lilas) 55%, #7d5cf0); }
+.nouv { text-decoration: none; display: flex; justify-content: center; gap: 8px; align-items: center; background: var(--encre); color: #fff; border: 0; border-radius: 10px; padding: 10px; font-weight: 500; }
+.groupe h2 { font-size: .82em; font-weight: 500; color: var(--doux); margin: 4px 0 4px 8px; }
+.groupe a { text-decoration: none; color: inherit; display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 9px; padding: 7px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groupe a:hover { background: #e5e2ee; }
+.groupe .actif { background: #fff; font-weight: 500; }
+
+@media (max-width: 820px) {
+  .cote { max-height: 26vh; padding: 4px; }
+}
