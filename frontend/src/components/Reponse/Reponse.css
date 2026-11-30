@@ -1,0 +1,15 @@
+.rep h3 { font-size: 1.02em; font-weight: 600; margin: 14px 0 2px; }
+.rep h1, .rep h2 { font-size: 1.15em; font-weight: 600; margin: 18px 0 4px; }
+.rep p { margin: .5em 0; }
+.rep > p:first-of-type:not(.grav), .rep .grav + p { font-size: 1.08em; }
+.rep blockquote { margin: 0 0 12px; background: #fff4da; border-radius: 12px; padding: 4px 14px; }
+.rep pre { overflow: auto; background: #f3f1f8; border-radius: 10px; padding: 10px 12px; }
+.rep code { background: #f3f1f8; border-radius: 5px; padding: 0 4px; }
+.rep hr { border: 0; border-top: 1px solid var(--trait); margin: 16px 0; }
+.lien { text-decoration: underline dotted; }
+.grav { display: inline-flex; gap: 8px; align-items: center; border-radius: 99px; padding: 4px 13px; font-weight: 500; background: #f3f1f8; color: var(--c); }
+.grav::before { content: ""; width: 10px; height: 10px; flex: none; background: currentColor; }
+.grav.faible { --c: var(--faible); } .grav.faible::before { border-radius: 50%; }
+.grav.moyenne { --c: var(--moyenne); } .grav.moyenne::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.grav.elevee { --c: var(--elevee); } .grav.elevee::before { transform: rotate(45deg); }
+.grav.critique { --c: var(--critique); } .grav.critique::before { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }

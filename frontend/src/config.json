@@ -1,0 +1,24 @@
+{
+  "apiUrl": "http://127.0.0.1:8000",
+  "relectureMs": 3000,
+  "exemples": [
+    {
+      "icone": "courriel",
+      "titre": "E-mail suspect",
+      "resume": "Virement demandé en urgence par un faux directeur",
+      "message": "La comptable (compta@entreprise.example) a reçu un message signé du directeur général, envoyé depuis dg@entreprise-groupe.example. Il demande un virement de 48 000 € vers un nouveau compte avant 17 h, « sans en parler à personne ». Le virement n'est pas encore parti."
+    },
+    {
+      "icone": "web",
+      "titre": "Attaque web",
+      "resume": "Injection SQL dans les journaux de la boutique",
+      "message": "Dans les journaux Apache de la boutique :\n198.51.100.7 - - [29/Nov/2026:10:12:04 +0100] \"GET /produits?id=1%27%20OR%201%3D1--%20 HTTP/1.1\" 200 51234\nLes autres appels à /produits renvoient environ 2 000 octets."
+    },
+    {
+      "icone": "reseau",
+      "titre": "Accès réseau",
+      "resume": "500 échecs SSH sur root en 2 minutes",
+      "message": "500 échecs d'authentification SSH sur le compte root en 2 minutes depuis 203.0.113.45. Aucune connexion réussie à ce stade."
+    }
+  ]
+}
