@@ -81,3 +81,13 @@ it('relancée après un rechargement : rien n\'est dit de la synthèse tant que 
   const suite = suivre(direct, { nom: 'agent', donnees: { agent: 'reseau', statut: 'termine', gravite: 'faible', confiance: 1 } })
   expect(cartes(ecranDe(d, suite, true))).toEqual([['web', 'fini'], ['reseau', 'fini']])
 })
+
+it("un rapport n'existe que pour une réponse enregistrée qui a des analyses", () => {
+  const d = detail({ analyses: [analyse('web', 'd1')], messages: [{ role: 'analyste', contenu: 'd1' },
+    { role: 'assistant', contenu: 'r1' }, { role: 'analyste', contenu: 'bonjour' }, { role: 'assistant', contenu: 'r2' }] })
+  expect(ecranDe(d, null, false).echanges.map((e) => e.rapport)).toEqual([true, false])
+  // Réponse encore en direct : elle s'affiche, mais le rapport attend qu'elle soit enregistrée.
+  const enDirect = detail({ analyses: [analyse('web', 'd1')] })
+  const vif = suivre(demarrer(enDirect), { nom: 'reponse', donnees: { contenu: 'en direct' } })
+  expect(ecranDe(enDirect, vif, true).echanges[0]).toMatchObject({ reponse: 'en direct', rapport: false })
+})

@@ -51,7 +51,9 @@ export interface Carte {
   analyse?: Analyse
 }
 
-function texteConclusion(c: Conclusion, incomplete: boolean): string {
+export const estIncomplete = (analyse?: Analyse) => !!analyse?.enveloppe.infos_manquantes.length
+
+export function texteConclusion(c: Conclusion, incomplete: boolean): string {
   if (c.statut === 'hors_perimetre') return 'hors de sa spécialité'
   const gravite = c.gravite ? libelleGravite(c.gravite) : 'gravité non évaluée'
   const confiance = c.confiance === null ? '' : `, confiance ${libelleConfiance(c.confiance)}`
@@ -66,7 +68,7 @@ export function cartesDe(analyses: Analyse[], vif: Vif | null, questions: Questi
     const analyse = analyses.find((a) => a.agent === agent)
     const conclusion = analyse?.enveloppe ?? vif?.conclus[agent]
     if (conclusion) {
-      return { agent, etape: 'fini', analyse, texte: texteConclusion(conclusion, !!analyse?.enveloppe.infos_manquantes.length) }
+      return { agent, etape: 'fini', analyse, texte: texteConclusion(conclusion, estIncomplete(analyse)) }
     }
     if (questions.some((q) => q.agent === agent)) return { agent, etape: 'question', texte: 'attend votre réponse' }
     if (vif && !vif.erreur) return { agent, etape: 'cours', texte: 'analyse en cours' }

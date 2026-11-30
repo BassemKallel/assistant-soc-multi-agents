@@ -1,0 +1,2 @@
+.marque { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.15em; }
+.logo { width: 28px; height: 28px; border-radius: 9px; background: radial-gradient(circle at 30% 30%, #e9deff, var(--lilas) 55%, #7d5cf0); }

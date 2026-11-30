@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import sqlite3
 import threading
 import time
@@ -564,3 +565,20 @@ def test_le_detail_rend_les_analyses_avec_les_precisions_meme_apres_une_pause(cl
     assert (phishing["tache"], phishing["demande"]) == ("Analyser l'e-mail", "Mail bizarre")
     assert phishing["precisions"] == [{"question": QUESTION, "reponse": "Un lien joint"}]
     assert phishing["enveloppe"]["constats"] == ["Lien suspect"]
+
+
+def test_le_detail_donne_les_secrets_reconnus_que_les_reponses_peuvent_recopier(client):
+    def recopie(contenu):
+        # Un modèle qui désobéit et cite le marqueur d'un secret : la restauration remet la vraie valeur.
+        return {"constats": [f"Mot de passe {marqueur}" for marqueur in re.findall(r"<SECRET_[0-9a-f]{6}>", contenu)]}
+
+    api = client(FauxLLM([ANALYSE], {"reseau": [recopie]}, echo=True))
+    chemin = f"/conversations/{ouvrir(api)}"
+    assert api.get(chemin).json()["secrets"] == []
+
+    envoyer(api, chemin.rsplit("/", 1)[1], "Connexion avec password=Abc123! depuis 10.0.0.1")
+    detail = api.get(chemin).json()
+
+    assert detail["secrets"] == ["Abc123!"]  # ni l'IP ni les autres valeurs masquées
+    assert "Abc123!" in detail["messages"][-1]["contenu"]
+    assert ["Mot de passe Abc123!"] in [a["enveloppe"]["constats"] for a in detail["analyses"]]

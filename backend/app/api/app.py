@@ -23,6 +23,7 @@ from app.core.logs import configurer_journal
 from app.graph.clarification import valider_reponses
 from app.graph.construction import FabriqueLLM, construire_graphe
 from app.graph.prompts import Prompts
+from app.security.masquage import secrets_reconnus
 from app.storage.conversations import Conversations
 
 
@@ -85,7 +86,9 @@ def _ajouter_les_routes(app: FastAPI, conversations: Conversations, traitements:
         instantane, etat = traitements.lire(conversation["id"])
         return {**conversation, "etat": etat, "messages": messages_de(instantane),
                 "questions": questions_en_attente(instantane, etat),
-                "analyses": instantane.values.get("analyses", [])}
+                "analyses": instantane.values.get("analyses", []),
+                # Pour que le rapport les cache : les messages en clair sont déjà dans cette réponse.
+                "secrets": secrets_reconnus(instantane.values.get("correspondance", {}))}
 
     _ajouter_les_flux(app, conversations, traitements, longueur_titre, existante)
 

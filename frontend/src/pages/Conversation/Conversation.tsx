@@ -41,6 +41,12 @@ export default function Conversation() {
               <div className="moi">{e.demande}</div>
               <CartesAgents cartes={e.cartes} />
               {e.reponse && <Reponse texte={e.reponse} analyses={e.analyses} />}
+              {e.rapport && (
+                // Nouvel onglet : le fil, et un traitement en cours, restent en place.
+                <Link className="sec vers-rapport" to={`/conversations/${detail!.id}/rapport/${i + 1}`} target="_blank" rel="noopener">
+                  Rapport PDF
+                </Link>
+              )}
             </div>
           ))}
           {ecran.questions.length > 0 && (

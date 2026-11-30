@@ -55,6 +55,7 @@ export interface Detail extends Conversation {
   messages: Message[]
   questions: Question[]
   analyses: Analyse[]
+  secrets: string[] // les secrets reconnus par le masquage : le rapport les cache
 }
 
 export interface EvenementFlux {

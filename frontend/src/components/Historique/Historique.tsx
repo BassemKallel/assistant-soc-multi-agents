@@ -2,12 +2,13 @@ import { Link, NavLink } from 'react-router'
 import { grouperParJour } from '../../domain/historique'
 import type { Conversation } from '../../domain/types'
 import Icone from '../Icone/Icone'
+import Marque from '../Marque/Marque'
 import './Historique.css'
 
 export default function Historique({ liste }: { liste: Conversation[] }) {
   return (
     <nav className="cote" aria-label="Conversations">
-      <div className="marque"><span className="logo" aria-hidden="true" />Assistant SOC</div>
+      <Marque />
       <Link className="nouv" to="/"><Icone nom="plus" />Nouvelle analyse</Link>
       {grouperParJour(liste).map(([jour, conversations]) => (
         <div className="groupe" key={jour}>
