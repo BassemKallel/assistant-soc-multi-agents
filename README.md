@@ -95,6 +95,18 @@ Ouvrez ensuite **http://localhost:5173**. Utilisez bien `localhost` : l'API n'au
 
 Une version en ligne de commande existe aussi, depuis `backend/` : `uv run python -m app.cli`.
 
+### Avec Docker
+
+Prérequis : Docker avec Compose, et le fichier `.env` rempli (voir [Mise en place](#mise-en-place)).
+
+```powershell
+docker compose up --build
+```
+
+L'interface est alors sur **http://localhost:5173** et l'API sur `127.0.0.1:8000`. Les deux ports ne sont publiés que sur la machine locale, car l'API n'a pas d'authentification. La clé d'API est lue dans `.env` au lancement et n'entre dans aucune image. Les conversations sont gardées dans le volume `donnees` : `docker compose down -v` les supprime.
+
+> Cette configuration n'a pas encore été construite ni lancée : le poste de développement n'avait pas de démon Docker.
+
 ## Essayer
 
 N'utilisez que des **données fictives**. Les choix et les formulations du modèle peuvent varier d'un essai à l'autre.
