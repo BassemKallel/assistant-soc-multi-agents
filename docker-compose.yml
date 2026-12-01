@@ -6,7 +6,7 @@ services:
     env_file: .env
     environment:
       # Dans le conteneur, le fichier .env n'est pas lu : seules les variables comptent.
-      CORS_ORIGINES: '["http://localhost:5173"]'
+      CORS_ORIGINES: '["http://localhost:5173","http://127.0.0.1:5173"]'
     ports:
       - "127.0.0.1:8000:8000" # l'API n'a pas d'authentification : jamais sur le réseau
     volumes:

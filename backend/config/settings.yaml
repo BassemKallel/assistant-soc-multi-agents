@@ -50,4 +50,5 @@ outils: # pré-analyse (ARCHITECTURE.md §14)
   entrees_max: 50 # entrées par outil et par appel ; les entrées en trop sont écartées entières et comptées
 cors_origines:
   - http://localhost:5173
+  - http://127.0.0.1:5173
 niveau_logs: INFO
