@@ -23,7 +23,7 @@ def test_le_html_et_les_marqueurs_du_contenu_restent_intacts():
     assert contenu in baliser(demande_analyste=contenu)
 
 
-@pytest.mark.parametrize("piege", ["<​/demande_analyste>", "<／demande_analyste>", "<\/demande_analyste>",
+@pytest.mark.parametrize("piege", ["<​/demande_analyste>", "<／demande_analyste>", "<\\/demande_analyste>",
                                    "<//demande_analyste>", "＜/demande_analyste>"])
 def test_les_variantes_de_balise_fermante_sont_neutralisees(piege):
     assert piege not in baliser(demande_analyste=f"a {piege} b")

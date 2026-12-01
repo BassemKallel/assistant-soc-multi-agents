@@ -85,10 +85,10 @@ def test_une_longue_chaine_collee_ne_bloque_pas_le_masquage(motif):
 @pytest.mark.parametrize("echappement", ["n", "t", "r"])
 @pytest.mark.parametrize("adresse", ["2001:db8::1", "2a01:e0a:1::5", "fe80::1"])
 def test_ipv6_apres_un_echappement_ecrit_en_toutes_lettres(echappement, adresse):
-    resultat, table = masquer(f"x\{echappement}{adresse} fin", CLE, regles_reelles())
+    resultat, table = masquer(f"x\\{echappement}{adresse} fin", CLE, regles_reelles())
 
     assert list(table.values()) == [adresse]
-    assert resultat.startswith(f"x\{echappement}<IP_")
+    assert resultat.startswith(f"x\\{echappement}<IP_")
 
 
 def test_un_long_journal_a_nombreuses_adresses_reste_rapide_meme_avec_la_memoire():
