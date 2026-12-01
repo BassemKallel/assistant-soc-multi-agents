@@ -81,7 +81,7 @@ Ouvrez deux terminaux à la racine du projet.
 
 ```powershell
 cd backend
-uv run uvicorn app.api.main:creer --factory
+uv run python -m uvicorn app.api.main:creer --factory
 ```
 
 **Terminal 2, l'interface :**
@@ -168,14 +168,12 @@ Les tests utilisent un faux modèle : aucune clé ni aucun quota ne sont nécess
 
 ```powershell
 cd backend
-uv run pytest -q          # 391 tests
+uv run python -m pytest -q # 391 tests
 
 cd ..\frontend
 npm test                  # 116 tests
 npm run build             # vérification des types et construction
 ```
-
-Sous Windows, lancez les tests du frontend depuis un chemin dont la lettre de lecteur est en majuscule (`C:\…`) : avec `c:\…`, Vitest échoue.
 
 ## Évaluation
 
@@ -257,6 +255,7 @@ frontend/
 |---|---|
 | L'API ne démarre pas et cite `GEMINI_API_KEY` | `.env` est à la racine du projet et contient la clé |
 | « L'API ne répond pas » dans l'interface | Le terminal 1 tourne et l'interface est ouverte sur `http://localhost:5173` |
+| « Une stratégie de contrôle d'application a bloqué ce fichier » | Smart App Control (Windows) bloque un lanceur non signé comme `uvicorn.exe` : utilisez la forme `uv run python -m …` |
 | Le port 5173 ou 8000 est déjà utilisé | Fermez l'autre serveur : l'interface exige le port 5173, et attend l'API sur le port 8000 |
 | Erreur de quota ou délai dépassé | Patientez, puis cliquez sur **Relancer l'analyse** |
 | Le rapport demande de redémarrer le backend | L'API en cours date d'avant la fonctionnalité : redémarrez-la dans le terminal 1 |

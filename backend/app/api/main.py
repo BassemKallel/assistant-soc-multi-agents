@@ -1,4 +1,4 @@
-"""Lancement du serveur, depuis backend/ : uv run uvicorn app.api.main:creer --factory
+"""Lancement du serveur, depuis backend/ : uv run python -m uvicorn app.api.main:creer --factory
 
 L'API n'a pas d'authentification : elle reste sur 127.0.0.1, l'adresse par défaut d'uvicorn.
 """
