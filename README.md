@@ -91,9 +91,21 @@ cd frontend
 npm run dev
 ```
 
-Ouvrez ensuite **http://localhost:5173**. Utilisez bien `localhost` : l'API n'autorise pas l'interface ouverte sous `127.0.0.1`.
+Ouvrez ensuite **http://localhost:5173** (ou `http://127.0.0.1:5173`). L'API n'accepte que ces deux origines.
 
 Une version en ligne de commande existe aussi, depuis `backend/` : `uv run python -m app.cli`.
+
+### Avec Docker
+
+Prérequis : Docker avec Compose, et le fichier `.env` rempli (voir [Mise en place](#mise-en-place)).
+
+```powershell
+docker compose up --build
+```
+
+L'interface est alors sur **http://localhost:5173** et l'API sur `127.0.0.1:8000`. Les deux ports ne sont publiés que sur la machine locale, car l'API n'a pas d'authentification. La clé d'API est lue dans `.env` au lancement et n'entre dans aucune image. Les conversations sont gardées dans le volume `donnees` : `docker compose down -v` les supprime.
+
+> Construite et lancée avec Docker Desktop (Compose v5) : les deux conteneurs démarrent et l'API passe le contrôle de santé.
 
 ## Essayer
 
@@ -168,7 +180,7 @@ Les tests utilisent un faux modèle : aucune clé ni aucun quota ne sont nécess
 
 ```powershell
 cd backend
-uv run python -m pytest -q # 391 tests
+uv run python -m pytest -q # 392 tests
 
 cd ..\frontend
 npm test                  # 116 tests
@@ -254,7 +266,7 @@ frontend/
 | Problème | À vérifier |
 |---|---|
 | L'API ne démarre pas et cite `GEMINI_API_KEY` | `.env` est à la racine du projet et contient la clé |
-| « L'API ne répond pas » dans l'interface | Le terminal 1 tourne et l'interface est ouverte sur `http://localhost:5173` |
+| « L'API ne répond pas » dans l'interface | Le terminal 1 tourne et l'interface est ouverte sur `http://localhost:5173` ou `http://127.0.0.1:5173`, et pas sur une autre adresse (par exemple l'adresse IP du PC) |
 | « Une stratégie de contrôle d'application a bloqué ce fichier » | Smart App Control (Windows) bloque un lanceur non signé comme `uvicorn.exe` : utilisez la forme `uv run python -m …` |
 | Le port 5173 ou 8000 est déjà utilisé | Fermez l'autre serveur : l'interface exige le port 5173, et attend l'API sur le port 8000 |
 | Erreur de quota ou délai dépassé | Patientez, puis cliquez sur **Relancer l'analyse** |

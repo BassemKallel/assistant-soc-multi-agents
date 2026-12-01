@@ -365,7 +365,8 @@ def test_un_autre_en_tete_host_est_refuse(client):
     assert api.get("/conversations", headers={"host": "pirate.example"}).status_code == 400
 
 
-@pytest.mark.parametrize("origine, autorisee", [("http://localhost:5173", True), ("http://pirate.example", False)])
+@pytest.mark.parametrize("origine, autorisee", [("http://localhost:5173", True), ("http://127.0.0.1:5173", True),
+                                              ("http://pirate.example", False)])
 def test_seules_les_origines_de_la_config_sont_autorisees(client, origine, autorisee):
     api = client(FauxLLM([]))
 
