@@ -105,7 +105,7 @@ docker compose up --build
 
 L'interface est alors sur **http://localhost:5173** et l'API sur `127.0.0.1:8000`. Les deux ports ne sont publiés que sur la machine locale, car l'API n'a pas d'authentification. La clé d'API est lue dans `.env` au lancement et n'entre dans aucune image. Les conversations sont gardées dans le volume `donnees` : `docker compose down -v` les supprime.
 
-> Cette configuration n'a pas encore été construite ni lancée : le poste de développement n'avait pas de démon Docker.
+> Construite et lancée avec Docker Desktop (Compose v5) : les deux conteneurs démarrent et l'API passe le contrôle de santé.
 
 ## Essayer
 
