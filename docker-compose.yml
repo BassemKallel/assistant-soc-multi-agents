@@ -1,0 +1,32 @@
+# Lancement : docker compose up --build   (puis http://localhost:5173)
+# La clé d'API vient du fichier .env à la racine (voir .env.example) ; elle n'entre dans aucune image.
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      # Dans le conteneur, le fichier .env n'est pas lu : seules les variables comptent.
+      CORS_ORIGINES: '["http://localhost:5173","http://127.0.0.1:5173"]'
+    ports:
+      - "127.0.0.1:8000:8000" # l'API n'a pas d'authentification : jamais sur le réseau
+    volumes:
+      - donnees:/app/backend/data # conversations (SQLite), conservées entre deux lancements
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/conversations', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  interface:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80" # le navigateur appelle l'API sur 127.0.0.1:8000 (frontend/src/config.json)
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  donnees:

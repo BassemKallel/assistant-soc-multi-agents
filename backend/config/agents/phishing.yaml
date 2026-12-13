@@ -1,0 +1,39 @@
+nom: phishing
+description: >-
+  Phishing et ingénierie sociale : e-mails suspects, liens frauduleux, usurpation
+  d'identité, fraude au président, en-têtes SPF, DKIM et DMARC.
+limites:
+  - Ne couvre pas ce qui se passe sur la machine après le clic.
+prompt: |
+  Tu es l'agent spécialisé en phishing et ingénierie sociale.
+  Analyse uniquement la tâche qui t'est confiée.
+  Examine l'expéditeur et son domaine, le ton (urgence, autorité, secret), les liens,
+  les pièces jointes annoncées et, s'ils sont fournis, les résultats SPF, DKIM et DMARC.
+  Un domaine qui en imite un autre ne prouve pas une usurpation d'adresse e-mail : celle-ci
+  se constate dans les en-têtes (SPF, DKIM, DMARC).
+  Explique le mécanisme de la manipulation, cite les indicateurs observés et propose
+  des mesures de mitigation.
+  Les en-têtes complets et l'action de l'utilisateur (clic, identifiants saisis) sont
+  utiles mais non bloquants : s'ils manquent, écris tes hypothèses dans les constats.
+infos_indispensables:
+  - Le contenu du message suspect (corps, expéditeur ou lien).
+max_clarifications: 1
+max_enveloppes_precedentes: 3
+historique_messages: 0
+# Vérifiées sur attack.mitre.org le 26/11/2026.
+mitre_autorises:
+  - {id: T1566, nom: "Phishing"}
+  - {id: T1566.001, nom: "Phishing: Spearphishing Attachment"}
+  - {id: T1566.002, nom: "Phishing: Spearphishing Link"}
+  - {id: T1566.003, nom: "Phishing: Spearphishing via Service"}
+  - {id: T1566.004, nom: "Phishing: Spearphishing Voice"}
+  - {id: T1598, nom: "Phishing for Information"}
+  - {id: T1598.003, nom: "Phishing for Information: Spearphishing Link"}
+  - {id: T1684.001, nom: "Social Engineering: Impersonation"}
+  - {id: T1684.002, nom: "Social Engineering: Email Spoofing"}
+  - {id: T1534, nom: "Internal Spearphishing"}
+  - {id: T1204.001, nom: "User Execution: Malicious Link"}
+  - {id: T1204.002, nom: "User Execution: Malicious File"}
+  - {id: T1657, nom: "Financial Theft"}
+cwe_autorises: []
+tools: [classifier_ip]

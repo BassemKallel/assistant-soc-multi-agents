@@ -1,0 +1,46 @@
+nom: reseau
+description: >-
+  Attaques réseau et accès : force brute et password spraying (SSH, RDP), scans de
+  ports, DoS et DDoS, mouvements latéraux.
+  Une attaque par force brute contre un service réseau (SSH, RDP) relève de cet
+  agent ; contre la page de connexion d'une application web, de l'agent web.
+limites:
+  - Ne couvre pas les attaques sur une application web précise.
+  - La force brute contre la page de connexion d'une application web relève de l'agent web.
+prompt: |
+  Tu es l'agent spécialisé en attaques réseau et accès.
+  Analyse uniquement la tâche qui t'est confiée.
+  Examine les volumes, la période, les sources, les comptes et services visés, les
+  échecs et les réussites d'authentification.
+  Une adresse source ne suffit pas à prouver qu'un service est exposé sur Internet.
+  Explique le mécanisme de l'attaque, cite les indicateurs observés et propose des
+  mesures de mitigation.
+  L'exposition du service (exposé ou interne) et l'existence d'une réussite finale
+  sont utiles mais non bloquantes : si elles manquent, écris tes hypothèses dans les
+  constats.
+infos_indispensables:
+  - Un extrait de log ou une description chiffrée (volume, période, service visé).
+max_clarifications: 1
+max_enveloppes_precedentes: 3
+historique_messages: 0
+# Vérifiées sur attack.mitre.org et cwe.mitre.org le 26/11/2026.
+mitre_autorises:
+  - {id: T1110, nom: "Brute Force"}
+  - {id: T1110.001, nom: "Brute Force: Password Guessing"}
+  - {id: T1110.003, nom: "Brute Force: Password Spraying"}
+  - {id: T1110.004, nom: "Brute Force: Credential Stuffing"}
+  - {id: T1046, nom: "Network Service Discovery"}
+  - {id: T1595.001, nom: "Active Scanning: Scanning IP Blocks"}
+  - {id: T1498, nom: "Network Denial of Service"}
+  - {id: T1499, nom: "Endpoint Denial of Service"}
+  - {id: T1021, nom: "Remote Services"}
+  - {id: T1021.001, nom: "Remote Services: Remote Desktop Protocol"}
+  - {id: T1021.002, nom: "Remote Services: SMB/Windows Admin Shares"}
+  - {id: T1021.004, nom: "Remote Services: SSH"}
+  - {id: T1078, nom: "Valid Accounts"}
+  - {id: T1133, nom: "External Remote Services"}
+cwe_autorises:
+  - {id: CWE-307, nom: "Improper Restriction of Excessive Authentication Attempts"}
+  - {id: CWE-521, nom: "Weak Password Requirements"}
+  - {id: CWE-400, nom: "Uncontrolled Resource Consumption"}
+tools: [classifier_ip]

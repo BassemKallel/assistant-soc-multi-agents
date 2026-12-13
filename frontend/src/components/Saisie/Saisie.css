@@ -1,0 +1,7 @@
+.boite { background: var(--halo); border-radius: 18px; padding: 5px; border: 1px solid #ece4ff; }
+.boite:focus-within { border-color: var(--lilas); }
+.boite .int { background: #fff; border-radius: 14px; padding: 10px 10px 10px 14px; display: flex; align-items: flex-end; gap: 10px; }
+.boite textarea { flex: 1; border: 0; resize: none; outline: none; background: none; max-height: 30vh; field-sizing: content; min-height: 3.1em; }
+.boite .note { padding: 6px 14px 5px; font-size: .88em; color: var(--doux); }
+.rond { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 0; background: linear-gradient(145deg, #8b6bf0, var(--violet)); color: #fff; display: grid; place-items: center; }
+.rond:disabled { opacity: .4; }
